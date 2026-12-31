@@ -22,6 +22,7 @@ const folder = fileURLToPath(new URL('..', import.meta.url))
 process.chdir(folder)
 import { tools, output as release } from './paths.mjs'
 import { buildClient } from './studio-client.mjs'
+import { runtimeLicenses } from './runtime-licenses.mjs'
 import { copyTex, nativeFile } from './runtime-files.mjs'
 const base = path.join(release, 'LaTeX Studio Workspace'),
   app = base + '/resources/app'
@@ -192,17 +193,5 @@ const version = execFileSync(runtime, [path.join(server, 'bin.mjs'), '--version'
 }).trim()
 if (version !== 't3 v0.1.17') throw Error('Unexpected packaged T3 server version.')
 console.log('Packaged', version, 'with', modules.length, 'modules and the Studio client.')
-for (const dep of Object.keys(pkg.dependencies)) {
-  const source = require.resolve
-    .paths(dep)
-    .map((p) => path.join(p, dep))
-    .find((p) => existsSync(p + '/package.json'))
-  if (!source) throw Error('Missing dependency ' + dep)
-  for (const name of ['LICENSE', 'LICENSE.md', 'LICENSE.txt', 'LICENSE-MIT', 'LICENSE-MIT.txt']) {
-    if (!existsSync(source + '/' + name)) continue
-    const out = app + '/licenses/' + dep
-    mkdirSync(out, { recursive: true })
-    copyFileSync(source + '/' + name, out + '/' + name)
-  }
-}
+console.log('Packaged', runtimeLicenses(app), 'desktop dependency notices.')
 console.log(path.resolve(base, 'LaTeX Studio.exe'))

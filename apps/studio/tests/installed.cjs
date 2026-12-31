@@ -8,6 +8,7 @@ const path = require('node:path')
 const os = require('node:os')
 const { output, tools } = require('../scripts/paths.mjs')
 const { nativeFile } = require('../scripts/runtime-files.mjs')
+const { runtimeLicenses } = require('../scripts/runtime-licenses.mjs')
 const app = 'LaTeX Studio Workspace'
 const scratch = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), 't3-install-'))
 const dest = path.join(scratch, app)
@@ -50,6 +51,7 @@ for (const f of [
   assert(actual.equals(fs.readFileSync(path.join(output, app, f))), f + ' differs after install')
 }
 assert(fs.existsSync(path.join(dest, 'Uninstall Studio.exe')))
+console.log('PASS verified', runtimeLicenses(path.join(dest, 'resources/app'), true), 'desktop dependency notices')
 if (process.argv.includes('--signed')) {
   assert.match(process.env.STUDIO_SIGN_CERT_SHA1 ?? '', /^[a-f0-9]{40}$/i)
   for (const file of [setup,exe,path.join(dest,'Uninstall Studio.exe')]) {

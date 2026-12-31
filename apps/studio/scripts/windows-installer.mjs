@@ -6,6 +6,7 @@ const folder = fileURLToPath(new URL('..', import.meta.url))
 process.chdir(folder)
 import { tools, output as target } from './paths.mjs'
 import { nativeFile, texFile } from './runtime-files.mjs'
+import { runtimeLicenses } from './runtime-licenses.mjs'
 const release = path.join(target, 'LaTeX Studio Workspace')
 const modernNsis = path.join(tools, 'nsis-3.13', 'Bin', 'makensis.exe')
 const compiler = fs.existsSync(modernNsis) ? modernNsis : path.join(tools, 'nsis', 'makensis.exe')
@@ -41,6 +42,7 @@ const forbidden = items.find(item => {
   return false
 })
 if (forbidden) throw Error('Unexpected asset in release tree: ' + rel(forbidden))
+runtimeLicenses(path.join(release, 'resources/app'), true)
 if (signed) {
   if (compiler !== modernNsis) throw Error('Use NSIS 3.13 for signed releases.')
   sign(path.join(release, 'LaTeX Studio.exe'))

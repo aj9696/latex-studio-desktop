@@ -16,3 +16,12 @@ These upstream archives are distributed under their own licenses. The desktop in
 ## Build dependencies
 
 The source release omits installed dependencies, native runtimes and compiled executables. Electron, Node.js, PDF.js, CodeMirror, React, TinyTeX and other dependencies retain their respective licenses. Check all notices and redistribution requirements for the precise packages in any binary distribution.
+
+## Windows installation
+
+Open the installation folder to read the following notices.
+
+- `LICENSE` and `LICENSES.chromium.html` cover Electron and Chromium components.
+- `resources/app/licenses` contains the desktop dependencies' license texts, including indirect dependencies. [Packaging](apps/studio/scripts/runtime-licenses.mjs) checks the versions against the [lockfile](apps/studio/package-lock.json).
+- `resources/tools/t3-server` includes the Node.js and T3 Code license texts.
+- `resources/tools/TinyTeX` includes `LICENSE.TL`, `LICENSE.CTAN` and the installed TeX Live package records in `tlpkg/texlive.tlpdb`. See [TeX Live sources](https://tug.org/texlive/svn/) and [CTAN](https://ctan.org/) for upstream materials.
