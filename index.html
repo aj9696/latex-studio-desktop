@@ -58,8 +58,8 @@
       <p>Your PDF updates as you type, even before you save.<br> Studio includes TeX so you can write offline.</p>
       <div class="hero-actions">
         <div>
-          <a class="primary" href="https://github.com/aj9696/latex-studio-desktop/releases/download/v0.6.0/LaTeX-Studio-Setup.exe" aria-describedby="edition"><svg><use href="#windows"/></svg>Download for Windows</a>
-          <span id="edition">Free forever · Unsigned x64 beta 0.6.0</span>
+          <a class="primary" href="https://github.com/aj9696/latex-studio-desktop/releases/download/v0.6.1/LaTeX-Studio-Setup.exe" aria-describedby="edition"><svg><use href="#windows"/></svg>Download for Windows</a>
+          <span id="edition">Free forever · Unsigned x64 beta 0.6.1</span>
         </div>
         <div>
           <a class="source text-link" href="https://github.com/aj9696/latex-studio-desktop" target="_blank" rel="noopener" aria-describedby="access">Take my source code <svg><use href="#external"/></svg></a>
@@ -132,7 +132,7 @@
         </details>
         <details open>
           <summary>Does Studio send diagnostics?</summary>
-          <p>By default, diagnostic reports stay on your PC. You can choose to send future usage counts and timing ranges to PostHog, error categories to Sentry, or both. Both options start off. Each service receives your IP address when Studio connects to it in the US. Reports exclude paper content, filenames, prompts and screenshots. Open <strong>Project menu → Shortcuts &amp; help → Privacy &amp; diagnostics</strong> to manage sharing or view, export or clear your local report.</p>
+          <p>Only if you opt in. On first launch, both options start unchecked. Choose <strong>Keep private</strong> to keep diagnostics on your PC. To send future usage counts and PDF timing ranges to PostHog, error categories to Sentry, or both, check your choices and click <strong>Share selected</strong>. Each selected service receives your IP address and Studio version on US servers. Reports exclude paper content, filenames, prompts and screenshots. Upgrading keeps your existing preferences. Change them in <strong>Project menu → Shortcuts &amp; help → Privacy &amp; diagnostics</strong>.</p>
         </details>
         <details open>
           <summary>Do I need an AI subscription?</summary>
@@ -147,8 +147,8 @@
         <div class="get">
           <h2>Free forever.</h2>
           <p>LaTeX Studio includes the editor, TeX compiler and PDF viewer. Third-party tools and AI providers may charge.</p>
-          <a class="primary" href="https://github.com/aj9696/latex-studio-desktop/releases/download/v0.6.0/LaTeX-Studio-Setup.exe" aria-describedby="release"><svg><use href="#windows"/></svg>Download for Windows</a>
-          <p class="release" id="release">Windows x64 · Unsigned beta 0.6.0</p>
+          <a class="primary" href="https://github.com/aj9696/latex-studio-desktop/releases/download/v0.6.1/LaTeX-Studio-Setup.exe" aria-describedby="release"><svg><use href="#windows"/></svg>Download for Windows</a>
+          <p class="release" id="release">Windows x64 · Unsigned beta 0.6.1</p>
         </div>
         <div class="footer-links">
           <button data-guide>Quick start <svg><use href="#external"/></svg></button>
@@ -165,13 +165,14 @@
   <dialog id="guide" aria-labelledby="guide-title">
     <div class="dialog-header"><h2 id="guide-title">Quick start</h2><button class="icon" data-close aria-label="Close quick start"><svg><use href="#close"/></svg></button></div>
     <div class="guide-body">
-      <p>Studio 0.6.0 for Windows x64 is an <strong>unsigned beta</strong>. Windows may warn that it cannot verify the publisher. The installer includes TeX and Biber.</p>
-      <p>SHA-256 for LaTeX-Studio-Setup.exe<br><code id="installer-sha256">5bcd953514337d87fe098444df40ad6d5391ec4fbdf4c896f6b490a172cc75b5</code></p>
-      <h3>Open your first paper</h3>
-      <p>On first launch, change the title on line 4 of <strong>main.tex</strong>. Watch the PDF update before you save. Click the project name to choose <strong>New project</strong> or <strong>Open folder</strong> for a trusted local project.</p>
-      <p>Studio runs pdfLaTeX on your PC. A missing package may require an internet connection. Switch off <strong>Automatic packages</strong> in the project menu to disable downloads.</p>
+      <p>Studio 0.6.1 for Windows x64 is an <strong>unsigned beta</strong>. Windows may warn that it cannot verify the publisher. The installer includes TeX and Biber.</p>
+      <p>SHA-256 for LaTeX-Studio-Setup.exe<br><code id="installer-sha256">0020d4e2b30e30112cb547ec7ee20124d0bb430e180c5c7e89d8170514fed7a8</code></p>
       <h3>Choose what to share</h3>
-      <p>Studio keeps a diagnostic summary on your PC by default. In <strong>Project menu → Shortcuts &amp; help → Privacy &amp; diagnostics</strong>, you can opt in separately to share future usage counts and timing ranges with PostHog or error categories with Sentry. Both options start off. Turning off local diagnostics clears the summary and pending reports and disables both options.</p>
+      <p>On first launch, both options start unchecked. Choose <strong>Keep private</strong> or press <strong>Escape</strong> to keep diagnostics on your PC. To share future reports, select usage counts and timing ranges for PostHog, error categories for Sentry, or both. Then choose <strong>Share selected</strong>. Upgrading keeps your existing preferences.</p>
+      <p>Open <strong>Project menu → Shortcuts &amp; help → Privacy &amp; diagnostics</strong> to change sharing or view, export or clear your report. Turning off local diagnostics clears the summary and pending reports and disables both options.</p>
+      <h3>Open your first paper</h3>
+      <p>Change the title on line 4 of <strong>main.tex</strong>. Watch the PDF update before you save. Click the project name to choose <strong>New project</strong> or <strong>Open folder</strong> for a trusted local project.</p>
+      <p>Studio runs pdfLaTeX on your PC. A missing package may require an internet connection. Switch off <strong>Automatic packages</strong> in the project menu to disable downloads.</p>
       <h3>Move between source and PDF</h3>
       <p>Press <strong>Ctrl + Enter</strong> to find the current passage in the PDF. Click the printed passage to jump back to the source. If a build fails, Studio keeps the last good PDF. Open <strong>Build log</strong> for details.</p>
       <h3>Try an optional agent</h3>
