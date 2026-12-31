@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LaTeX Studio — Free Windows editor with a live PDF</title>
+  <meta name="description" content="Write LaTeX and see the PDF update as you type on Windows. TeX comes built in, with automatic package downloads, project history and optional AI edits.">
+  <meta name="theme-color" content="#f2f6f3">
+  <link rel="icon" type="image/png" sizes="32x32" href="./assets/studio.png">
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./app.js" defer></script>
+  <noscript>
+    <style>
+      #watch,[data-guide],.player figcaption,.film-hit,.stages,.stage-rail,.enlarge{display:none}
+      .film{margin-bottom:2em}
+      .folio,.detail{pointer-events:none}
+    </style>
+  </noscript>
+</head>
+<body id="top">
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="windows" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" d="M1 1h10v10H1zm12 0h10v10H13zM1 13h10v10H1zm12 0h10v10H13z"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" d="M6.4 4.2a1 1 0 0 1 1.5-.85l13 7.8a1 1 0 0 1 0 1.7l-13 7.8a1 1 0 0 1-1.5-.85Z"/></symbol>
+    <symbol id="pause" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" d="M5 4h5v16H5zM14 4h5v16h-5z"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
+    <symbol id="external" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+    <symbol id="expand" viewBox="0 0 24 24"><path d="M9 3H3v6m12-6h6v6m0 6v6h-6M3 15v6h6"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+    <symbol id="down" viewBox="0 0 24 24"><path d="M12 3v14m-6-6 6 6 6-6M4 21h16"/></symbol>
+  </svg>
+  <header class="mast frame">
+    <a class="brand" href="#top" aria-label="LaTeX Studio home">
+      <svg viewBox="0 0 40 36" class="mark" aria-hidden="true">
+        <path fill="currentColor" d="M0 4c7-.4 13 1.6 18 6v24C12 29 6 28 0 28zm40 0C32.5 4 26 7 22 12v22c4.5-4 11-6 18-6Z"/>
+        <path d="M22 9C24 4.7 28 1.5 34 0v4c-4.7.5-9.1 2.3-12 5ZM8 1.2V4a23 23 0 0 1 10 4C15.9 4.6 12.4 2 8 1.2Z" fill="currentColor"/>
+      </svg>
+      LaTeX Studio
+    </a>
+    <nav aria-label="Main">
+      <button class="play-link" id="watch" aria-label="Watch demo" title="Watch demo"><svg><use href="#play"/></svg><span>Watch demo</span></button>
+      <a href="#review">Agent edits</a>
+      <a href="#questions">FAQ</a>
+      <button class="link" data-guide>Quick start <svg><use href="#external"/></svg></button>
+    </nav>
+  </header>
+  <main>
+    <div class="intro">
+      <h1 aria-label="LaTeX in real time.">
+        <span class="title-start"><span class="title-part">LaTeX</span>
+          <button class="folio" aria-label="Read the sample paper" aria-haspopup="dialog">
+            <img src="./assets/folio/c.png" alt="" width="720" height="960" class="back">
+            <img src="./assets/folio/b.png" alt="" width="720" height="960" class="middle">
+            <img src="./assets/folio/a.png" alt="" width="720" height="960" class="front">
+          </button>
+        </span>
+        <span class="title-part">in real time.</span>
+      </h1>
+      <p>Your PDF updates as you type, even before you save.<br> Studio includes TeX so you can write offline.</p>
+      <div class="hero-actions">
+        <div>
+          <a class="primary" href="https://github.com/aj9696/latex-studio-desktop/releases/download/v0.6.0/LaTeX-Studio-Setup.exe" aria-describedby="edition"><svg><use href="#windows"/></svg>Download for Windows</a>
+          <span id="edition">Free forever · Unsigned x64 beta 0.6.0</span>
+        </div>
+        <div>
+          <a class="source text-link" href="https://github.com/aj9696/latex-studio-desktop" target="_blank" rel="noopener" aria-describedby="access">Take my source code <svg><use href="#external"/></svg></a>
+          <span id="access">Open source · MIT license</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="cinema" id="editor" role="region" aria-label="The Windows editor">
+      <figure class="player frame">
+        <div class="film">
+          <video id="studio" muted loop playsinline controls preload="auto" width="1440" height="900"
+            poster="./assets/film/poster.png" src="./assets/film/studio.mp4"
+            aria-label="Screen recording of the LaTeX Studio desktop app" aria-describedby="film-description">
+            <a href="./assets/film/studio.mp4">Open the recording</a>
+          </video>
+          <button class="film-hit" aria-label="Pause recording" tabindex="-1"></button>
+        </div>
+        <figcaption data-ui>
+          <button class="icon" id="playback" aria-label="Pause recording"><svg><use href="#pause"/></svg></button>
+          <div class="seek">
+            <input id="timeline" type="range" min="0" max="1000" value="0" aria-label="Recording position">
+          </div>
+          <span class="runtime">0:00</span>
+          <button class="icon" id="fullscreen" aria-label="View recording in full screen"><svg><use href="#expand"/></svg></button>
+        </figcaption>
+      </figure>
+      <p id="film-description" hidden>A writer changes the title in main.tex to “How a Wave Packet Spreads”. The PDF updates while they type. They click the first equation in the PDF to find the corresponding LaTeX, then undo the title edit.</p>
+    </div>
+
+    <section class="review frame" id="review">
+      <div class="review-copy">
+        <h2>Review edits<br> on the page.</h2>
+        <p>Ask an AI agent to add a watermark. After a quick TeX check, supported edits appear in your draft and PDF. Save the result or undo the latest change.</p>
+        <div class="stages" role="group" aria-label="Review walkthrough">
+          <button data-stage="0" aria-pressed="false"><svg><use href="#arrow"/></svg>Ask for a watermark</button>
+          <button data-stage="1" aria-pressed="true"><svg><use href="#arrow"/></svg>Check the PDF</button>
+          <button data-stage="2" aria-pressed="false"><svg><use href="#arrow"/></svg>See the page after Undo</button>
+        </div>
+      </div>
+      <div class="demonstration">
+        <button class="detail" aria-label="Open the full editor screenshot" aria-haspopup="dialog">
+          <span class="crop" data-crop="0" hidden><img src="./assets/screens/agent-watermark.png" width="1650" height="990" alt="The author asks a test agent to add a DRAFT watermark to every page"></span>
+          <span class="crop" data-crop="1"><img src="./assets/screens/agent-watermark.png" width="1650" height="990" alt="The word DRAFT runs diagonally behind two equations and the wave packet figure"></span>
+          <span class="crop" data-crop="2" hidden><img src="./assets/screens/agent-undo.png" width="1650" height="990" alt="Undo restores the page with the equations and figure, removing the watermark"></span>
+          <span class="enlarge"><svg><use href="#expand"/></svg></span>
+        </button>
+        <div class="stage-rail" data-ui>
+          <span aria-hidden="true"></span>
+          <input id="scrub" type="range" min="0" max="2" step="1" value="1" aria-label="Move through the review">
+        </div>
+        <p id="stage-legend" aria-live="polite">A local test agent added “DRAFT” behind the equations and figure.</p>
+      </div>
+    </section>
+
+    <section class="questions" id="questions" aria-labelledby="questions-title">
+      <div class="frame">
+        <h2 id="questions-title">Before you download.</h2>
+        <details open>
+          <summary>Do I need to install TeX?</summary>
+          <p>TeX comes with Studio. You can write and compile the sample offline. When a project needs a supported missing package, Studio downloads and verifies it, then retries the build. Installed packages stay available offline.</p>
+        </details>
+        <details open>
+          <summary>Can I go back to an earlier draft?</summary>
+          <p>Save checkpoints of a file or the whole project. Open <strong>Project history</strong> to compare versions. With Git for Windows installed, you can also review changes and commit them from Studio.</p>
+        </details>
+        <details open>
+          <summary>What leaves my PC?</summary>
+          <p>Studio compiles locally. <strong>Automatic packages</strong> is on by default. Package mirrors receive package names and versions. You can turn downloads off in the project menu. Git operations can contact your chosen remote. Optional agents can share document content with your provider. Check permissions before sending a request.</p>
+        </details>
+        <details open>
+          <summary>Does Studio send diagnostics?</summary>
+          <p>By default, diagnostic reports stay on your PC. You can choose to send future usage counts and timing ranges to PostHog, error categories to Sentry, or both. Both options start off. Each service receives your IP address when Studio connects to it in the US. Reports exclude paper content, filenames, prompts and screenshots. Open <strong>Project menu → Shortcuts &amp; help → Privacy &amp; diagnostics</strong> to manage sharing or view, export or clear your local report.</p>
+        </details>
+        <details open>
+          <summary>Do I need an AI subscription?</summary>
+          <p>Writing, compiling and exporting PDFs are free without an account. If you choose an agent, its provider may require a separate tool, sign-in or paid plan.</p>
+        </details>
+      </div>
+    </section>
+  </main>
+  <footer id="download">
+    <div class="frame">
+      <div class="footer-body">
+        <div class="get">
+          <h2>Free forever.</h2>
+          <p>LaTeX Studio includes the editor, TeX compiler and PDF viewer. Third-party tools and AI providers may charge.</p>
+          <a class="primary" href="https://github.com/aj9696/latex-studio-desktop/releases/download/v0.6.0/LaTeX-Studio-Setup.exe" aria-describedby="release"><svg><use href="#windows"/></svg>Download for Windows</a>
+          <p class="release" id="release">Windows x64 · Unsigned beta 0.6.0</p>
+        </div>
+        <div class="footer-links">
+          <button data-guide>Quick start <svg><use href="#external"/></svg></button>
+          <a href="./assets/paper/wave-packet.zip" download>Sample project <svg><use href="#down"/></svg></a>
+          <a href="./assets/folio/paper.pdf" target="_blank" rel="noopener">Read the paper <svg><use href="#external"/></svg></a>
+          <a href="#top">Back to top <svg class="up"><use href="#arrow"/></svg></a>
+        </div>
+      </div>
+      <p class="credit">LaTeX Studio is an unofficial fork of <a href="https://github.com/pingdotgg/t3code" target="_blank" rel="noopener">T3 Code</a>. T3 Tools, Inc. has no affiliation with Studio and does not endorse or maintain it.</p>
+      <div class="signature" aria-hidden="true">LaTeX Studio</div>
+    </div>
+  </footer>
+
+  <dialog id="guide" aria-labelledby="guide-title">
+    <div class="dialog-header"><h2 id="guide-title">Quick start</h2><button class="icon" data-close aria-label="Close quick start"><svg><use href="#close"/></svg></button></div>
+    <div class="guide-body">
+      <p>Studio 0.6.0 for Windows x64 is an <strong>unsigned beta</strong>. Windows may warn that it cannot verify the publisher. The installer includes TeX and Biber.</p>
+      <p>SHA-256 for LaTeX-Studio-Setup.exe<br><code id="installer-sha256">5bcd953514337d87fe098444df40ad6d5391ec4fbdf4c896f6b490a172cc75b5</code></p>
+      <h3>Open your first paper</h3>
+      <p>On first launch, change the title on line 4 of <strong>main.tex</strong>. Watch the PDF update before you save. Click the project name to choose <strong>New project</strong> or <strong>Open folder</strong> for a trusted local project.</p>
+      <p>Studio runs pdfLaTeX on your PC. A missing package may require an internet connection. Switch off <strong>Automatic packages</strong> in the project menu to disable downloads.</p>
+      <h3>Choose what to share</h3>
+      <p>Studio keeps a diagnostic summary on your PC by default. In <strong>Project menu → Shortcuts &amp; help → Privacy &amp; diagnostics</strong>, you can opt in separately to share future usage counts and timing ranges with PostHog or error categories with Sentry. Both options start off. Turning off local diagnostics clears the summary and pending reports and disables both options.</p>
+      <h3>Move between source and PDF</h3>
+      <p>Press <strong>Ctrl + Enter</strong> to find the current passage in the PDF. Click the printed passage to jump back to the source. If a build fails, Studio keeps the last good PDF. Open <strong>Build log</strong> for details.</p>
+      <h3>Try an optional agent</h3>
+      <p>Press <strong>Ctrl + K</strong>, choose <strong>Open agent</strong> and select a provider. Check permissions first. Full access can affect files outside the project. Your provider may receive paper content and charge for requests.</p>
+      <p>Ask for a change, then review the draft and PDF. <strong>Undo</strong> reverses the latest group of edits applied by Studio.</p>
+      <h3>Save and export</h3>
+      <p>Wait for <strong>Live</strong> before checking page numbers. <strong>Ctrl + S</strong> saves the source. <strong>Ctrl + P</strong> exports a PDF.</p>
+      <h3>Try the three-page paper</h3>
+      <p>Extract the project ZIP and open its folder in Studio. This version expands on the built-in two-page sample.</p>
+      <div class="sample-links">
+        <a class="text-link" href="./assets/paper/wave-packet.zip" download>Sample project <svg><use href="#down"/></svg></a>
+        <a class="text-link" href="./assets/folio/paper.pdf" target="_blank" rel="noopener">View PDF <svg><use href="#external"/></svg></a>
+      </div>
+    </div>
+  </dialog>
+  <dialog id="reader" aria-label="A Gaussian Wave Packet">
+    <div class="dialog-header">
+      <a class="text-link" href="./assets/folio/paper.pdf" target="_blank" rel="noopener">Open PDF <svg><use href="#external"/></svg></a>
+      <button class="icon" data-close aria-label="Close paper"><svg><use href="#close"/></svg></button>
+    </div>
+    <div class="leaves">
+      <img src="./assets/folio/a.png" width="720" height="960" loading="lazy" alt="A Gaussian Wave Packet, first page">
+      <img src="./assets/folio/b.png" width="720" height="960" loading="lazy" alt="Second page of the sample manuscript" hidden>
+      <img src="./assets/folio/c.png" width="720" height="960" loading="lazy" alt="Third page of the sample manuscript" hidden>
+    </div>
+    <div class="pager">
+      <button class="icon" id="prev" aria-label="Previous page" disabled><svg class="reverse"><use href="#arrow"/></svg></button>
+      <span aria-live="polite">1 / 3</span>
+      <button class="icon" id="next" aria-label="Next page"><svg><use href="#arrow"/></svg></button>
+    </div>
+  </dialog>
+  <dialog id="screenshot" aria-label="Full desktop screenshot">
+    <div class="dialog-header"><span>LaTeX Studio with a local test agent</span><button class="icon" data-close aria-label="Close screenshot"><svg><use href="#close"/></svg></button></div>
+    <div class="pan"><button id="magnify" aria-label="Zoom screenshot"><img src="./assets/screens/agent-watermark.png" loading="lazy" width="1650" height="990" alt="LaTeX Studio editor and PDF"></button></div>
+  </dialog>
+</body>
+</html>
