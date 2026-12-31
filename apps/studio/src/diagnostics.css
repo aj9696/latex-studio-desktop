@@ -1,0 +1,14 @@
+.help .diagnostic-link { margin-top: 16px; }
+.studio-diag fieldset { padding: 0; margin: 0; border: none; min-width: 0; }
+.studio-diag label, .diag-actions { display: flex; align-items: center; gap: 8px; }
+.studio-diag label { margin: 14px 0; font-weight: 500; cursor: pointer; }
+.studio-diag input { width: 16px; height: 16px; margin: 0; accent-color: #107166; }
+.diag-summary { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  padding: 14px 0; border-top: 1px solid var(--rule); font-variant-numeric: tabular-nums; }
+.diag-summary small { color: var(--faint); display: block; margin-bottom: 5px; }
+.diag-summary b { font-size: 16px; }
+.studio-diag pre { padding: 10px; max-height: 190px; overflow: auto; user-select: text;
+  background: var(--pane); border: 1px solid var(--rule); border-radius: 6px; font-size: 12px; }
+.diag-actions { margin-top: 15px; justify-content: space-between; }
+.diag-actions .btn { display: inline-flex; align-items: center; gap: 6px; }
+.diag-actions svg { width: 16px; height: 16px; }

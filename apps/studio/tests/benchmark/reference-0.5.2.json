@@ -1,0 +1,117 @@
+{
+  "note": "Selective offline medians from 0.5.2 development rounds. Values are paired visible and Live times in ms. Unmeasured cases retain their 0.5.1 baseline.",
+  "timings": [
+    {
+      "id": "red",
+      "lane": "agent",
+      "firstKey": "visibleMs",
+      "first": {
+        "median": 546,
+        "worst": 552
+      },
+      "live": {
+        "median": 1856
+      },
+      "passed": true,
+      "observations": [
+        [
+          552,
+          1896
+        ],
+        [
+          546,
+          1856
+        ],
+        [
+          531,
+          1856
+        ]
+      ],
+      "round": "052-private-root"
+    },
+    {
+      "id": "fallback",
+      "lane": "agent",
+      "firstKey": "visibleMs",
+      "first": {
+        "median": 623,
+        "worst": 625
+      },
+      "live": {
+        "median": 1960
+      },
+      "passed": true,
+      "observations": [
+        [
+          625,
+          1972
+        ],
+        [
+          623,
+          1960
+        ],
+        [
+          609,
+          1953
+        ]
+      ],
+      "round": "052-tool"
+    },
+    {
+      "id": "prose",
+      "lane": "writing",
+      "firstKey": "visibleMs",
+      "first": {
+        "median": 159,
+        "worst": 159
+      },
+      "live": {
+        "median": 1193
+      },
+      "passed": true,
+      "observations": [
+        [
+          159,
+          1193
+        ],
+        [
+          159,
+          1193
+        ],
+        [
+          158,
+          1293
+        ]
+      ],
+      "round": "052-prose"
+    },
+    {
+      "id": "burst",
+      "lane": "writing",
+      "firstKey": "visibleMs",
+      "first": {
+        "median": 218,
+        "worst": 227
+      },
+      "live": {
+        "median": 1201
+      },
+      "passed": true,
+      "observations": [
+        [
+          227,
+          1212
+        ],
+        [
+          216,
+          1200
+        ],
+        [
+          218,
+          1201
+        ]
+      ],
+      "round": "052-burst"
+    }
+  ]
+}

@@ -1,0 +1,230 @@
+.points-sheet {
+  width: min(760px, 91vw);
+  max-height: 86vh;
+  padding: 0;
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  background: var(--panel);
+  color: var(--menu-ink);
+  font-size: 13px;
+  box-shadow: 0 14px 32px #15282c24;
+  text-align: left;
+  white-space: normal;
+}
+.points-sheet[open] {
+  display: flex;
+  flex-direction: column;
+}
+.points-sheet::backdrop {
+  background: #12191f4d;
+}
+.points-sheet button {
+  font-size: 13px;
+}
+.points-sheet .points-alert[role] {
+  padding: 8px 22px;
+  max-height: 20vh;
+  overflow: auto;
+  flex: none;
+}
+.points-sheet .btn {
+  height: 32px;
+  font-size: 13px;
+  padding: 0 10px;
+}
+.points-sheet .icon {
+  height: 28px;
+  width: 28px;
+}
+.points-sheet .icon:disabled {
+  opacity: 0.55;
+}
+.points-sheet button[aria-pressed='true'] svg {
+  fill: var(--accent);
+  color: var(--accent);
+}
+.points-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.points-row > * {
+  min-width: 0;
+}
+.points-header,
+.points-foot {
+  padding: 10px 18px;
+  flex: none;
+}
+.points-header {
+  border-bottom: 1px solid var(--rule);
+  font-size: 14px;
+}
+.points-header svg,
+.points-foot > svg {
+  color: var(--accent);
+}
+.points-foot {
+  border-top: 1px solid var(--rule);
+  font-size: 12px;
+  color: var(--mute);
+}
+.points-body {
+  padding: 16px 18px;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.points-sheet input[type='text'],
+.points-form input:not([type]) {
+  height: 36px;
+  border-radius: 7px;
+  background: var(--field, white);
+  color: inherit;
+  padding: 0 10px;
+  border: 1px solid var(--edge, #c9d4d8);
+  flex: 1;
+}
+.points-form .btn {
+  height: 36px;
+}
+.points-sheet input[type='checkbox'] {
+  accent-color: var(--accent);
+  vertical-align: middle;
+  cursor: pointer;
+}
+.points-hint,
+.points-title small,
+.restore-details small,
+.restore-pick small,
+.points-heading small,
+.points-sheet p {
+  font-size: 13px;
+  color: var(--mute);
+}
+.points-hint {
+  margin: 8px 0;
+}
+.points-title {
+  overflow-wrap: anywhere;
+}
+.points-title small,
+.restore-pick small {
+  display: block;
+  margin-top: 2px;
+}
+.points-journal,
+.points-inventory,
+.points-info {
+  padding: 12px;
+  margin-bottom: 14px;
+  border-radius: 8px;
+  background: var(--wash, #edf4f6);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.points-journal summary {
+  cursor: pointer;
+}
+.points-heading {
+  margin: 22px 0 8px;
+}
+.points-entry {
+  padding: 12px 0;
+  border-top: 1px solid var(--rule);
+}
+.points-entry > .points-row:first-child .btn {
+  background: none;
+  color: var(--menu-ink);
+  border: 0;
+  padding: 0 6px;
+  height: 28px;
+}
+.points-entry > .points-row:first-child .btn:enabled:hover {
+  background: var(--hover);
+}
+.points-entry > .points-row:first-child .btn:disabled {
+  opacity: 0.55;
+}
+.points-entry .icon:not([aria-pressed='true']) {
+  color: var(--mute);
+}
+.points-entry .icon:last-child:enabled:hover {
+  color: var(--bad, #a3362a);
+}
+.points-title small,
+.points-heading small {
+  font-size: 12px;
+}
+.points-entry .points-row + .points-row {
+  margin-top: 10px;
+}
+.points-sheet [role='alert'] {
+  color: var(--bad, #a3362a);
+  padding: 8px 0;
+  overflow-wrap: anywhere;
+}
+.restore-grid {
+  display: grid;
+  grid-template-columns: 34% 1fr;
+  gap: 20px;
+}
+.restore-grid > div {
+  min-width: 0;
+}
+.restore-pick {
+  display: flex;
+  gap: 5px;
+  margin: 6px 0;
+}
+.restore-pick button {
+  flex: 1;
+  display: block;
+  text-align: left;
+  min-width: 0;
+  padding: 6px 8px;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.restore-pick button[aria-current='true'] {
+  background: var(--active, #e6f2f5);
+}
+.restore-pick small {
+  font-size: 12px;
+}
+.restore-details {
+  border-left: 1px solid var(--rule);
+  padding-left: 20px;
+  overflow-wrap: anywhere;
+}
+.restore-details strong,
+.restore-details small {
+  margin-bottom: 6px;
+  display: block;
+}
+.restore-details pre {
+  max-height: 135px;
+  padding: 9px 12px;
+  border-radius: 7px;
+  overflow: auto;
+  margin-bottom: 14px;
+  user-select: text;
+}
+.restore-details mark {
+  background: color-mix(in srgb, currentColor 12%, transparent);
+  color: inherit;
+}
+.restore-details .restore-old {
+  background: color-mix(in srgb, var(--bad, #de652f) 13%, transparent);
+}
+.restore-details .restore-new {
+  background: color-mix(in srgb, var(--good, #549d72) 13%, transparent);
+}
+.restore-details .points-row {
+  margin-bottom: 10px;
+}
+.restore-details canvas {
+  width: 100%;
+  display: block;
+  border: 1px solid var(--rule);
+}

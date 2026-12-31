@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"
+    />
+    <title>LaTeX Studio · Writing and agent benchmark</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        --fg: #163633;
+        --teal: #04735f;
+        --muted: #546764;
+        --rule: #d6dfdc;
+        --red: #9e321b;
+      }
+      body {
+        margin: 0;
+        background: #fafbf8;
+        color: var(--fg);
+        font:
+          15px/1.5 'Segoe UI',
+          sans-serif;
+      }
+      header,
+      header div,
+      nav,
+      .tools,
+      .stats {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 18px;
+      }
+      header,
+      main {
+        max-width: 1160px;
+        margin: auto;
+        padding: 0 24px;
+      }
+      header {
+        padding-block: 19px;
+        justify-content: space-between;
+        border-bottom: 1px solid var(--rule);
+        font-size: 14px;
+      }
+      header b {
+        font:
+          bold 22px/1.2 Cambria,
+          serif;
+      }
+      header span,
+      em,
+      output,
+      p {
+        color: var(--muted);
+      }
+      main {
+        padding-block: 42px;
+      }
+      a {
+        color: var(--teal);
+        text-underline-offset: 3px;
+      }
+      header a {
+        text-decoration: none;
+      }
+      a:hover {
+        text-decoration: underline;
+      }
+      h1,
+      h2 {
+        font:
+          normal 46px/1.1 Cambria,
+          serif;
+        letter-spacing: -0.025em;
+        margin: 10px 0;
+      }
+      h2 {
+        font-size: 32px;
+      }
+      p {
+        margin: 6px 0 16px;
+        max-width: 92ch;
+      }
+      small,
+      th,
+      .stats {
+        font-size: 11px;
+        text-transform: uppercase;
+        font-weight: 650;
+        letter-spacing: 0.08em;
+        color: var(--muted);
+      }
+      small {
+        display: block;
+        color: var(--teal);
+        margin-bottom: 3px;
+      }
+      .stats {
+        border-block: 1px solid var(--rule);
+        margin: 28px 0 18px;
+        padding: 20px 0;
+      }
+      .stats div {
+        min-width: 110px;
+        flex: 1;
+      }
+      .stats span {
+        display: block;
+        font-size: 13px;
+        font-weight: 400;
+        text-transform: none;
+        letter-spacing: normal;
+        margin-top: 6px;
+      }
+      .groups {
+        margin-bottom: 24px;
+      }
+      .groups table {
+        min-width: 500px;
+      }
+      .groups td:first-child {
+        font-weight: 600;
+      }
+      #requests {
+        scroll-margin: 12px;
+      }
+      strong {
+        display: block;
+        font-size: 32px;
+        color: var(--teal);
+        line-height: 1.15;
+        letter-spacing: -0.025em;
+        margin-top: 5px;
+        font-weight: 600;
+      }
+      em {
+        font-size: 19px;
+        font-style: normal;
+        font-weight: 400;
+      }
+      aside {
+        color: var(--red);
+        background: #fff0e8;
+        padding: 13px 18px;
+        margin: 10px 0 18px;
+        border-left: 3px solid;
+      }
+      aside div {
+        font-size: 14px;
+        margin-top: 2px;
+      }
+      section,
+      footer {
+        margin-top: 42px;
+        scroll-margin: 20px;
+      }
+      .wrap {
+        overflow: auto;
+        border: 1px solid var(--rule);
+        border-radius: 10px;
+        background: white;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        text-align: left;
+        font-size: 14px;
+        line-height: 1.4;
+        min-width: 730px;
+      }
+      td,
+      th {
+        padding: 12px 16px;
+        border-bottom: 1px solid #e7edea;
+      }
+      th {
+        background: #eff4f0;
+        white-space: nowrap;
+      }
+      td:first-child {
+        width: 36%;
+      }
+      td:last-child {
+        width: 102px;
+      }
+      tr:last-child td {
+        border-bottom: none;
+      }
+      tr:hover td {
+        background: #f7faf8;
+      }
+      details summary {
+        font-weight: 600;
+        cursor: pointer;
+      }
+      details ol,
+      details p {
+        font-size: 13px;
+        margin: 10px 0;
+      }
+      details ol {
+        padding-left: 22px;
+        overflow-wrap: anywhere;
+      }
+      details li {
+        margin-bottom: 6px;
+      }
+      .num {
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+      }
+      .primary {
+        font-weight: 600;
+        color: var(--teal);
+        width: 15%;
+      }
+      .bar {
+        display: block;
+        width: 100%;
+        height: 4px;
+        background: #e5efec;
+        border-radius: 4px;
+        margin-top: 5px;
+      }
+      .bar i {
+        display: block;
+        height: 100%;
+        background: #108773;
+        border-radius: 4px;
+      }
+      .pill {
+        display: inline-block;
+        white-space: nowrap;
+        font-size: 12px;
+        font-weight: 600;
+        padding: 3px 10px;
+        border-radius: 15px;
+      }
+      .good {
+        color: #08684f;
+        background: #ddf5ec;
+      }
+      .bad {
+        background: #ffece2;
+      }
+      .warn,
+      .bad {
+        color: var(--red);
+      }
+      .gray {
+        color: #4b5874;
+        background: #e9eef6;
+      }
+      .tools {
+        gap: 10px;
+        margin-bottom: 12px;
+      }
+      select,
+      input {
+        border-radius: 6px;
+        border: 1px solid #c9d5cf;
+        padding: 8px 10px;
+        background: #fff;
+        color: var(--fg);
+        font: inherit;
+        font-size: 14px;
+      }
+      input {
+        max-width: 100%;
+      }
+      output {
+        font-size: 13px;
+        margin-left: auto;
+      }
+      footer {
+        padding-top: 22px;
+        border-top: 1px solid var(--rule);
+        font-size: 13px;
+      }
+      @media (max-width: 720px) {
+        header,
+        main {
+          padding-inline: 16px;
+        }
+        header,
+        nav {
+          gap: 10px;
+        }
+        h1 {
+          font-size: 34px;
+        }
+        h2 {
+          font-size: 28px;
+        }
+        td,
+        th {
+          padding: 10px;
+        }
+        main {
+          padding-block: 24px;
+        }
+      }
+      @media print {
+        .wrap {
+          overflow: visible;
+        }
+        table {
+          min-width: 0;
+          font-size: 10px;
+        }
+        td,
+        th {
+          padding: 6px;
+        }
+        tr {
+          break-inside: avoid;
+        }
+        .tools,
+        nav {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!--content-->
+    <script>
+      const rows = [...document.querySelectorAll('.language tbody tr')]
+      function filter() {
+        const group = document.querySelector('#freq').value
+        const result = document.querySelector('#outcome').value
+        const query = document.querySelector('#q').value.trim().toLowerCase()
+        let count = 0
+        for (const row of rows) {
+          const match =
+            result === 'problems'
+              ? ['unsafe', 'wrong'].includes(row.dataset.outcome)
+              : !result || row.dataset.outcome === result
+          row.hidden = !(
+            match &&
+            (!group || group === row.dataset.freq) &&
+            row.textContent.toLowerCase().includes(query)
+          )
+          if (!row.hidden) count++
+        }
+        document.querySelector('#items').textContent = count + (count === 1 ? ' case' : ' cases')
+      }
+      document.querySelector('.tools')?.addEventListener('input', filter)
+      document.querySelector('#show-problems')?.addEventListener('click', () => {
+        document.querySelector('#outcome').value = 'problems'
+        document.querySelector('#freq').value = ''
+        document.querySelector('#q').value = ''
+        filter()
+      })
+    </script>
+  </body>
+</html>

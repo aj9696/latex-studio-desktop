@@ -1,0 +1,199 @@
+import { createHash, randomUUID } from 'node:crypto'
+import { lstatSync, readFileSync, writeFileSync, renameSync, unlinkSync } from 'node:fs'
+import { join } from 'node:path'
+import {
+  counters, incidents, emptyTotals, safeTotals, timing, limits,
+  type Counter, type Incident, type Timing, type Totals, type Sharing,
+  type DiagnosticReport, type DiagnosticView,
+} from './diagnostic-schema.ts'
+
+// Public ingestion identifiers only, supplied by the release build. No project,
+// webview, preference file or runtime environment can choose a destination.
+export type Destinations = { sentry?: string; posthog?: string; region?: string }
+type Send = (url: string, init: RequestInit) => Promise<unknown>
+const off = (): Sharing => ({ analytics: false, crashes: false })
+const increment = <K extends string>(map: Partial<Record<K, number>>, key: K) => {
+  map[key] = Math.min(1e9, (map[key] ?? 0) + 1)
+}
+export function routes(input: Destinations) {
+  const match = /^https:\/\/([0-9a-f]{32})@(o\d+\.ingest(?:\.(?:us|de))?\.sentry\.io)\/(\d+)$/.exec(input.sentry ?? '')
+  const region = input.region === 'eu' ? 'eu' : 'us'
+  const token = /^phc_[a-zA-Z0-9_-]{16,128}$/.test(input.posthog ?? '') ? input.posthog : undefined
+  return {
+    analytics: token ? { token, url: 'https://' + region + '.i.posthog.com/i/v0/e/' } : null,
+    crashes: match ? { url: 'https://' + match[2] + '/api/' + match[3] + '/envelope/', dsn: match[0] } : null,
+  }
+}
+
+export class Diagnostics {
+  private target: string
+  private release: string
+  private readonly endpoints: ReturnType<typeof routes>
+  private readonly policy: string
+  private readonly dnt: boolean
+  private readonly send: Send
+  private sharing = off()
+  private local = true
+  private writable = true
+  private running = true
+  private totals = emptyTotals()
+  private pending = emptyTotals()
+  private abort = new AbortController()
+  private reported = new Set<Incident>()
+  private timer?: ReturnType<typeof setTimeout>
+  private batch?: ReturnType<typeof setTimeout>
+
+  constructor(profile: string, version: string, destinations: Destinations = {},
+    send: Send = fetch, dnt = !!process.env.DO_NOT_TRACK && process.env.DO_NOT_TRACK !== '0') {
+    this.release = /^\d+\.\d+\.\d+$/.test(version) ? version : 'development'
+    this.target = join(profile, 'studio-diagnostics.json')
+    this.send = send
+    this.dnt = dnt
+    this.endpoints = routes(destinations)
+    this.policy = createHash('sha256').update(JSON.stringify(this.endpoints)).digest('hex')
+    let interrupted = false
+    try {
+      const file = lstatSync(this.target)
+      if (!file.isFile() || file.size > 16_384 || file.nlink !== 1) throw Error()
+      const last = JSON.parse(readFileSync(this.target, 'utf8'))
+      this.local = last.local === true
+      if (this.local && last.version === this.release) {
+        this.totals = safeTotals(last)
+        interrupted = last.running === true
+      }
+      if (this.local && !dnt && last.policy === this.policy) {
+        this.sharing.analytics = !!this.endpoints.analytics && last.analytics === true
+        this.sharing.crashes = !!this.endpoints.crashes && last.crashes === true
+      }
+    } catch (e) {
+      if ((e as NodeJS.ErrnoException).code !== 'ENOENT') this.local = false
+    }
+    this.count('launch')
+    if (interrupted) this.count('uncleanExit')
+    this.persist()
+  }
+  private report(totals: Totals): DiagnosticReport {
+    return { schema: 1, version: this.release, platform: 'windows',
+      upperBoundsMs: [...limits, null], ...safeTotals(totals) }
+  }
+  view(): DiagnosticView {
+    return {
+      report: this.report(this.totals), local: this.local, sharing: { ...this.sharing },
+      configured: { analytics: !!this.endpoints.analytics, crashes: !!this.endpoints.crashes },
+      writable: this.writable, doNotTrack: this.dnt,
+    }
+  }
+  private persist() {
+    clearTimeout(this.timer)
+    this.timer = undefined
+    const temp = this.target + '.' + randomUUID()
+    try {
+      const record = {
+        ...this.report(this.totals), running: this.running && this.local, local: this.local,
+        policy: this.policy, ...this.sharing,
+      }
+      writeFileSync(temp, JSON.stringify(record), { flag: 'wx', mode: 0o600 })
+      renameSync(temp, this.target)
+      this.writable = true
+    } catch {
+      this.writable = false
+      this.sharing = off()
+      this.resetPending()
+      try { unlinkSync(temp) } catch {}
+    }
+  }
+  private resetPending() {
+    this.abort.abort()
+    this.abort = new AbortController()
+    clearTimeout(this.batch)
+    this.batch = undefined
+    this.pending = emptyTotals()
+  }
+  set(option: keyof Sharing | 'local', value: boolean) {
+    if (typeof value !== 'boolean' || !['local','analytics','crashes'].includes(option))
+      throw Error('Invalid diagnostics setting.')
+    if (option === 'local') {
+      this.local = value
+      if (!value) {
+        this.sharing = off()
+        this.totals = emptyTotals()
+      }
+    } else {
+      if (value && (!this.local || this.dnt || !this.endpoints[option]))
+        throw Error('Sharing is disabled for this build.')
+      this.sharing[option] = value
+    }
+    this.resetPending()
+    this.persist()
+  }
+  clear() {
+    this.totals = emptyTotals()
+    this.resetPending()
+    this.persist()
+  }
+  private changed() {
+    if (!this.timer) this.timer = setTimeout(() => this.persist(), 5000).unref()
+    if (this.sharing.analytics && !this.batch)
+      this.batch = setTimeout(() => void this.flush(), 300_000).unref()
+  }
+  count(name: Counter) {
+    if (!this.running || !this.local || !counters.includes(name)) return
+    increment(this.totals.counts, name)
+    if (this.sharing.analytics) increment(this.pending.counts, name)
+    this.changed()
+  }
+  measure(name: Timing, ms: number) {
+    if (!this.running || !this.local) return
+    timing(this.totals, name, ms)
+    if (this.sharing.analytics) timing(this.pending, name, ms)
+    this.changed()
+  }
+  private async transmit(url: string, body: string, type: string) {
+    try {
+      await this.send(url, {
+        method: 'POST', redirect: 'error', credentials: 'omit', referrerPolicy: 'no-referrer',
+        signal: AbortSignal.any([this.abort.signal, AbortSignal.timeout(3500)]),
+        headers: { 'Content-Type': type }, body,
+      })
+    } catch { /* Best effort only. Never retain a delivery queue or make writing wait. */ }
+  }
+  async flush() {
+    clearTimeout(this.batch)
+    this.batch = undefined
+    const target = this.endpoints.analytics
+    if (!this.running || !target || !this.sharing.analytics) return
+    const report = this.report(this.pending)
+    this.pending = emptyTotals()
+    if (!Object.keys(report.counts).length && !Object.keys(report.timings).length) return
+    await this.transmit(target.url, JSON.stringify({
+      api_key: target.token, event: 'studio_summary',
+      properties: {
+        distinct_id: randomUUID(), $process_person_profile: false, $geoip_disable: true,
+        version: report.version, counts: report.counts, timings: report.timings, schema: 1,
+      },
+    }), 'application/json')
+  }
+  incident(name: Incident) {
+    if (!this.running || !this.local || !incidents.includes(name)) return
+    increment(this.totals.incidents, name)
+    const first = !this.reported.has(name)
+    if (first) this.persist()
+    else this.changed()
+    this.reported.add(name)
+    const target = this.endpoints.crashes
+    if (!first || !this.sharing.crashes || !target) return
+    const id = randomUUID().replaceAll('-', '')
+    const envelope = [
+      { event_id: id, dsn: target.dsn }, { type: 'event' },
+      { event_id: id, platform: 'other', level: 'error', release: this.release,
+        message: name, fingerprint: ['studio', name] },
+    ].map(v => JSON.stringify(v)).join('\n') + '\n'
+    void this.transmit(target.url, envelope, 'application/x-sentry-envelope')
+  }
+  close() {
+    if (!this.running) return
+    this.running = false
+    this.resetPending()
+    this.persist()
+  }
+}

@@ -1,0 +1,64 @@
+.asset-viewer {
+  width: min(92vw, 1120px);
+  height: min(86vh, 840px);
+  color: inherit;
+  background: var(--ground, #e9eef0);
+  padding: 0;
+  border: 1px solid var(--edge, #d4dde1);
+  border-radius: 14px;
+  overflow: hidden;
+}
+.asset-viewer::backdrop {
+  background: #182a3459;
+}
+.asset-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--surface, white);
+  padding: 0 12px 0 18px;
+  height: 52px;
+  border-bottom: 1px solid var(--rule);
+}
+.asset-tools strong {
+  max-width: 44%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.asset-tools span {
+  font-size: 13px;
+  white-space: nowrap;
+  color: var(--mute);
+}
+.asset-tools button:disabled {
+  opacity: 0.4;
+}
+.asset-tools button[aria-label='Fit asset'] {
+  width: 55px;
+  justify-content: center;
+  height: 30px;
+}
+.asset-tools .icon:last-child {
+  margin-left: 6px;
+}
+.asset-paper {
+  height: calc(100% - 52px);
+  overflow: auto;
+  display: flex;
+  padding: 22px;
+}
+.asset-paper canvas {
+  margin: auto;
+  flex: none;
+  background: white;
+  outline: 1px solid #d6dfe2;
+}
+.asset-viewer p {
+  position: absolute;
+  inset: 52px 0 0;
+  display: grid;
+  place-items: center;
+  padding: 30px;
+  overflow-wrap: anywhere;
+}

@@ -1,0 +1,368 @@
+.vc {
+  width: min(880px, 95vw);
+  height: min(716px, 92vh);
+  background: var(--panel);
+  color: var(--menu-ink);
+  overflow: hidden;
+  padding: 0;
+  border-radius: 12px;
+  border: 1px solid var(--rule);
+  --accent: var(--tint);
+  --mute: var(--faint);
+  font-size: 13px;
+  box-shadow: 0 14px 36px #1112;
+  user-select: text;
+}
+.vc::backdrop {
+  background: #12191f4d;
+}
+.vc .resolutions :is(img, canvas) {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 12px auto;
+}
+.vc .resolutions .vc-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.vc .resolutions > details {
+  border-block-start: 1px solid var(--rule);
+  padding-top: 6px;
+}
+.vc .resolutions > details > summary {
+  font-weight: 500;
+  color: var(--menu-ink);
+}
+.vc .resolutions textarea {
+  font: 12px/1.6 var(--mono);
+}
+.vc .resolutions small {
+  display: block;
+  margin-top: 5px;
+  font-weight: 400;
+  font-size: 12px;
+}
+.vc .resolutions pre {
+  max-height: 220px;
+  overflow: auto;
+}
+.vc .resolutions [aria-pressed='true'] {
+  color: var(--accent);
+  border-color: currentColor;
+  background: var(--subtle);
+}
+.vc .resolutions .actions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: center;
+  margin-top: 16px;
+}
+.vc-head {
+  display: flex;
+  align-items: center;
+  height: 49px;
+  padding: 0 14px 0 20px;
+  gap: 9px;
+  border-bottom: 1px solid var(--rule);
+}
+.vc-head strong {
+  font-size: 14px;
+  white-space: nowrap;
+}
+.vc-head > span {
+  color: var(--mute);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.vc-body {
+  display: flex;
+  height: calc(100% - 49px);
+}
+.vc-head .btn {
+  background: none;
+  border: none;
+  color: var(--mute);
+  padding-inline: 8px;
+}
+.vc-nav {
+  background: var(--pane);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 0 0 175px;
+  border-right: 1px solid var(--rule);
+  padding: 12px 8px;
+}
+.vc-nav button {
+  padding: 7px 10px;
+}
+.vc-nav button[aria-pressed='true'] {
+  background: var(--subtle);
+  font-weight: 500;
+  color: var(--menu-ink);
+}
+.vc-nav small {
+  padding: 0 10px;
+  overflow-wrap: anywhere;
+  color: var(--mute);
+}
+.vc-content {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.vc fieldset {
+  min-inline-size: 0;
+  margin: 0;
+  flex: 1;
+  overflow: auto;
+  scrollbar-width: thin;
+  border: 0;
+  padding: 18px 22px;
+}
+.vc h2 {
+  margin: 0 0 6px;
+  font-size: 16px;
+  font-weight: 600;
+}
+.vc h3 {
+  margin: 16px 0 8px;
+  font-size: 14px;
+}
+.vc p,
+.vc small {
+  font-size: 13px;
+  color: var(--mute);
+  overflow-wrap: anywhere;
+}
+.vc p {
+  margin-bottom: 12px;
+}
+.vc p.vc-warn {
+  color: var(--tex-string);
+}
+.vc label {
+  display: block;
+  font-size: 13px;
+  font-weight: 500;
+  margin: 0 0 14px;
+}
+.vc input:not([type='checkbox']),
+.vc textarea {
+  display: block;
+  margin-top: 5px;
+  width: 100%;
+  border: 1px solid var(--edge, #c9d5da);
+  background: var(--field, white);
+  border-radius: 6px;
+  padding: 8px 10px;
+}
+.vc input[type='checkbox'] {
+  accent-color: var(--accent);
+}
+.vc :is(input, textarea, summary):focus-visible {
+  outline: 2px solid var(--tint);
+  outline-offset: 1px;
+}
+.vc-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.vc .vc-path {
+  font-size: 12px;
+  margin-bottom: 16px;
+  overflow-wrap: anywhere;
+}
+.vc .vc-local {
+  margin-left: 10px;
+  font-size: 12px;
+}
+.vc code,
+.vc pre {
+  font: 12px/1.6 var(--mono);
+  display: block;
+  background: var(--base);
+  border-radius: 6px;
+  padding: 10px 12px;
+  margin-bottom: 12px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.vc-paths {
+  overflow: auto;
+  max-height: 168px;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  margin: 6px 0 12px;
+  scrollbar-width: thin;
+}
+.vc-save,
+.vc-count,
+.vc-file,
+.vc-file label,
+.vc-diff-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.vc-save,
+.vc-count {
+  justify-content: space-between;
+}
+.vc-save {
+  background: var(--base);
+  padding: 10px 12px;
+  border-radius: 8px;
+  margin-bottom: 14px;
+}
+.vc-save p,
+.vc-count label,
+.vc-file label {
+  margin: 0;
+}
+.vc-save p {
+  max-height: 58px;
+  overflow: auto;
+}
+.vc-count {
+  min-height: 24px;
+}
+.vc-count small,
+.vc .vc-agent-tip {
+  font-size: 12px;
+}
+.vc .vc-agent-tip {
+  margin-top: 10px;
+}
+.vc-agent-tip button {
+  color: var(--tint);
+  padding: 2px 0;
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.vc-count button,
+.vc-file button {
+  font-size: 12px;
+  line-height: 25px;
+  color: var(--tint);
+  font-weight: 500;
+}
+.vc-file {
+  padding: 0 7px;
+}
+.vc-file label {
+  flex: 1;
+  padding: 8px 0;
+  cursor: pointer;
+}
+.vc-file label:has(input:disabled) {
+  cursor: default;
+}
+.vc-file:has([aria-expanded='true']) {
+  background: var(--subtle);
+}
+.vc-empty {
+  padding: 32px 0;
+  text-align: center;
+}
+.vc-empty .lucide {
+  display: block;
+  margin: 0 auto 12px;
+  width: 26px;
+  height: 26px;
+  color: var(--tint);
+}
+.vc-empty p {
+  margin-top: 6px;
+}
+.vc-diff {
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  margin-bottom: 12px;
+  overflow: hidden;
+}
+.vc-diff-title,
+.vc-diff p {
+  margin: 0;
+  padding: 8px 10px;
+  font-size: 12px;
+}
+.vc-diff-title {
+  background: var(--pane);
+}
+.vc-diff-title strong {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.vc-lines {
+  max-height: 170px;
+  overflow: auto;
+  font: 12px/1.6 var(--mono);
+  white-space: pre-wrap;
+  scrollbar-width: thin;
+}
+.vc-lines > div {
+  display: grid;
+  grid-template-columns: 4ch 4ch 1ch 1fr;
+  padding: 1px 8px;
+  gap: 1ch;
+  overflow-wrap: anywhere;
+}
+.vc-lines span:not(:last-child) {
+  text-align: right;
+  color: var(--mute);
+  user-select: none;
+}
+.vc-lines .added {
+  background: color-mix(in srgb, #39ae7a 14%, transparent);
+}
+.vc-lines .removed {
+  background: color-mix(in srgb, #e67360 14%, transparent);
+}
+.vc-diff-title .added,
+.vc-lines .added b {
+  color: var(--tint);
+}
+.vc-diff-title .removed,
+.vc-lines .removed b {
+  color: var(--tex-string);
+}
+.vc-file + .vc-file {
+  border-top: 1px solid var(--rule);
+}
+.vc-paths span {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.vc details {
+  margin: 14px 0;
+}
+.vc summary {
+  color: var(--mute);
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  margin: 6px 0;
+}
+.vc summary:hover {
+  color: var(--menu-ink);
+}
+.vc-nav small,
+.vc-paths small {
+  font-size: 12px;
+}
+.vc [role='status'] {
+  padding: 12px 24px;
+  font-size: 13px;
+  border-top: 1px solid var(--rule);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.vc [role='status']:empty {
+  display: none;
+}

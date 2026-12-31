@@ -1,0 +1,2 @@
+# Preserve exact bytes for manifest checks, including PowerShell and archive files.
+* -text

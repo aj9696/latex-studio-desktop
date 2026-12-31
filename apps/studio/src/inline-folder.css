@@ -1,0 +1,122 @@
+.trees .folder-row {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  border-radius: 5px;
+}
+.trees .folder-row:hover {
+  background: var(--hover);
+}
+.trees .folder-row .row.folder {
+  flex: 1;
+  min-width: 0;
+  padding-right: 3px;
+}
+.trees .folder-row > button.icon {
+  width: 24px;
+  height: 24px;
+  margin-right: 2px;
+  padding: 0;
+  color: var(--mute);
+  opacity: 0;
+  transition: opacity 90ms ease;
+}
+.trees .folder-row > button.icon .lucide {
+  width: 15px;
+  height: 15px;
+}
+.trees .folder-row:is(:hover, :focus-within) > button.icon {
+  opacity: 1;
+}
+.trees .folder-row > button.icon:hover {
+  background: var(--raised, white);
+  color: var(--ink, #20282e);
+}
+@media (hover: none) {
+  .trees .folder-row > button.icon {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .trees .folder-row > button.icon {
+    transition: none;
+  }
+}
+
+/* A transient row, in normal flow and aligned with the folder icons. */
+.trees dialog.inline-folder {
+  position: static;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 2px 2px 2px 0;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  font-size: 13px;
+}
+.inline-folder form {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--mute);
+}
+.inline-folder .folder-input {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  height: 27px;
+  align-items: center;
+  padding-right: 2px;
+  border: 1px solid var(--accent);
+  border-radius: 5px;
+  color: var(--ink, #20282e);
+  background: var(--field, white);
+}
+.inline-folder .folder-input:has([aria-invalid='true']) {
+  border-color: var(--bad, #a5372d);
+}
+.inline-folder .folder-input input {
+  flex: 1;
+  width: 0;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  padding: 0 5px;
+  color: inherit;
+  background: transparent;
+  outline: none;
+}
+.inline-folder input::placeholder {
+  color: var(--mute);
+}
+.inline-folder .folder-input button {
+  width: 21px;
+  height: 21px;
+  padding: 0;
+  justify-content: center;
+  color: var(--accent);
+  border-radius: 3px;
+}
+.inline-folder .folder-input button:disabled {
+  display: none;
+}
+.inline-folder small {
+  display: block;
+  padding: 2px 3px 4px 20px;
+  font-size: 12px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  color: var(--bad, #a5372d);
+}
+.trees .folder-row {
+  position: relative;
+}
+@media (hover: hover) {
+  .trees .folder-row:not(:hover, :focus-within) > button.icon {
+    position: absolute;
+    right: 0;
+    pointer-events: none;
+  }
+}

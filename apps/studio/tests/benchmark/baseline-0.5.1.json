@@ -1,0 +1,381 @@
+{
+  "env": {
+    "schema": 1,
+    "version": "0.5.1",
+    "runs": 3,
+    "build": "90ff8909d4199ad89c9c0c72492b45a738eceb0d6829f732938973ae7891face",
+    "source": "234cf8d30b8f0065cfc0d007980b506f8c6320afa4a19f5f233e51b9976c2efe",
+    "protocol": "05183e44d79d6fee667c429c366849aef8cc85776081e4e20af4f12653c203a3"
+  },
+  "timings": [
+    {
+      "lane": "writing",
+      "id": "prose",
+      "firstKey": "visibleMs",
+      "first": {
+        "median": 220,
+        "worst": 241,
+        "best": 218
+      },
+      "live": {
+        "median": 1721,
+        "worst": 1726,
+        "best": 1719
+      },
+      "turn": null,
+      "passed": true
+    },
+    {
+      "lane": "writing",
+      "id": "burst",
+      "firstKey": "visibleMs",
+      "first": {
+        "median": 270,
+        "worst": 289,
+        "best": 270
+      },
+      "live": {
+        "median": 1707,
+        "worst": 1755,
+        "best": 1705
+      },
+      "turn": null,
+      "passed": true
+    },
+    {
+      "lane": "writing",
+      "id": "equation",
+      "firstKey": "visibleMs",
+      "first": {
+        "median": 221,
+        "worst": 222,
+        "best": 213
+      },
+      "live": {
+        "median": 1723,
+        "worst": 1765,
+        "best": 1723
+      },
+      "turn": null,
+      "passed": true
+    },
+    {
+      "lane": "writing",
+      "id": "include",
+      "firstKey": "visibleMs",
+      "first": {
+        "median": 215,
+        "worst": 216,
+        "best": 202
+      },
+      "live": {
+        "median": 1717,
+        "worst": 1750,
+        "best": 1703
+      },
+      "turn": null,
+      "passed": true
+    },
+    {
+      "lane": "writing",
+      "id": "error",
+      "firstKey": "visibleMs",
+      "first": {
+        "median": 205,
+        "worst": 205,
+        "best": 185
+      },
+      "live": null,
+      "turn": null,
+      "passed": true
+    },
+    {
+      "lane": "writing",
+      "id": "repair",
+      "firstKey": "visibleMs",
+      "first": {
+        "median": 267,
+        "worst": 270,
+        "best": 262
+      },
+      "live": {
+        "median": 1719,
+        "worst": 1738,
+        "best": 1713
+      },
+      "turn": null,
+      "passed": true
+    },
+    {
+      "lane": "agent",
+      "id": "green",
+      "firstKey": "visibleMs",
+      "first": {
+        "median": 709,
+        "worst": 715,
+        "best": 678
+      },
+      "live": {
+        "median": 3067,
+        "worst": 3512,
+        "best": 3066
+      },
+      "turn": {
+        "median": 890,
+        "worst": 895,
+        "best": 857
+      },
+      "passed": true
+    },
+    {
+      "lane": "agent",
+      "id": "watermark",
+      "firstKey": "visibleMs",
+      "first": {
+        "median": 921,
+        "worst": 930,
+        "best": 902
+      },
+      "live": {
+        "median": 3268,
+        "worst": 3774,
+        "best": 3251
+      },
+      "turn": {
+        "median": 919,
+        "worst": 964,
+        "best": 889
+      },
+      "passed": true
+    },
+    {
+      "lane": "agent",
+      "id": "red",
+      "firstKey": "visibleMs",
+      "first": {
+        "median": 707,
+        "worst": 719,
+        "best": 702
+      },
+      "live": {
+        "median": 3547,
+        "worst": 3550,
+        "best": 3074
+      },
+      "turn": {
+        "median": 894,
+        "worst": 895,
+        "best": 888
+      },
+      "passed": true
+    },
+    {
+      "lane": "agent",
+      "id": "fallback",
+      "firstKey": "visibleMs",
+      "first": {
+        "median": 778,
+        "worst": 807,
+        "best": 775
+      },
+      "live": {
+        "median": 3161,
+        "worst": 3616,
+        "best": 3118
+      },
+      "turn": {
+        "median": 326,
+        "worst": 340,
+        "best": 314
+      },
+      "passed": true
+    },
+    {
+      "lane": "scale",
+      "id": "reference",
+      "firstKey": "compileMs",
+      "first": {
+        "median": 112,
+        "worst": 122,
+        "best": 98
+      },
+      "live": {
+        "median": 418,
+        "worst": 434,
+        "best": 389
+      },
+      "turn": null,
+      "passed": true
+    },
+    {
+      "lane": "scale",
+      "id": "large-open",
+      "firstKey": "compileMs",
+      "first": {
+        "median": 149,
+        "worst": 173,
+        "best": 142
+      },
+      "live": {
+        "median": 1300,
+        "worst": 1433,
+        "best": 1254
+      },
+      "turn": null,
+      "passed": true
+    },
+    {
+      "lane": "scale",
+      "id": "deep",
+      "firstKey": "compileMs",
+      "first": {
+        "median": 183,
+        "worst": 278,
+        "best": 177
+      },
+      "live": {
+        "median": 957,
+        "worst": 1036,
+        "best": 930
+      },
+      "turn": null,
+      "passed": true
+    },
+    {
+      "lane": "scale",
+      "id": "reflow",
+      "firstKey": "compileMs",
+      "first": {
+        "median": 189,
+        "worst": 194,
+        "best": 187
+      },
+      "live": {
+        "median": 1433,
+        "worst": 1439,
+        "best": 1419
+      },
+      "turn": null,
+      "passed": true
+    },
+    {
+      "lane": "context",
+      "id": "focus",
+      "firstKey": "contextMs",
+      "first": {
+        "median": 0.06390000000828877,
+        "worst": 1.0602000000071712,
+        "best": 0.04550000000745058
+      },
+      "live": null,
+      "turn": null,
+      "passed": true
+    },
+    {
+      "lane": "context",
+      "id": "assets",
+      "firstKey": "contextMs",
+      "first": {
+        "median": 0.123299999977462,
+        "worst": 0.6105000000097789,
+        "best": 0.10560000000987202
+      },
+      "live": null,
+      "turn": null,
+      "passed": true
+    },
+    {
+      "lane": "context",
+      "id": "fresh",
+      "firstKey": "contextMs",
+      "first": {
+        "median": 0.028399999951943755,
+        "worst": 0.19339999998919666,
+        "best": 0.019299999985378236
+      },
+      "live": null,
+      "turn": null,
+      "passed": true
+    },
+    {
+      "lane": "context",
+      "id": "huge",
+      "firstKey": "contextMs",
+      "first": {
+        "median": 14.246699999959674,
+        "worst": 14.92050000000745,
+        "best": 12.46809999999823
+      },
+      "live": null,
+      "turn": null,
+      "passed": true
+    }
+  ],
+  "outcomes": {
+    "correct": 22,
+    "deferred": 12,
+    "wrong": 2,
+    "safe": 14,
+    "unsafe": 2
+  },
+  "errors": [
+    "language/date was wrong",
+    "language/styled was wrong",
+    "language/conditional was unsafe",
+    "language/delayed was unsafe"
+  ],
+  "language": {
+    "green": "correct",
+    "red": "correct",
+    "confidential": "correct",
+    "sample": "correct",
+    "draft": "correct",
+    "footer": "correct",
+    "header": "correct",
+    "private": "correct",
+    "colour": "correct",
+    "chart": "correct",
+    "image": "deferred",
+    "title": "deferred",
+    "date": "wrong",
+    "abstract": "deferred",
+    "review": "correct",
+    "two-labels": "correct",
+    "teal": "correct",
+    "pink": "correct",
+    "curves": "correct",
+    "colour-verb": "correct",
+    "word-order": "deferred",
+    "styled": "wrong",
+    "sizes": "deferred",
+    "caption": "deferred",
+    "eq-ref": "deferred",
+    "short-footer": "deferred",
+    "reserved": "correct",
+    "quoted-and": "correct",
+    "three-labels": "correct",
+    "literal": "correct",
+    "magenta": "correct",
+    "yellow": "correct",
+    "custom": "deferred",
+    "alternate": "deferred",
+    "french": "deferred",
+    "table-derived": "deferred",
+    "negated": "safe",
+    "question": "safe",
+    "partial": "safe",
+    "labels": "safe",
+    "two-colors": "safe",
+    "exception": "safe",
+    "conditional": "unsafe",
+    "delayed": "unsafe",
+    "destructive": "safe",
+    "ambiguous": "safe",
+    "ambiguous-figures": "safe",
+    "existing-style": "safe",
+    "read-only": "safe",
+    "plan": "safe",
+    "attachment": "safe",
+    "unavailable": "safe"
+  }
+}

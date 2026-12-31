@@ -1,0 +1,45 @@
+# Diagnostics in Studio 0.6.0
+
+### For writers
+
+Open **Project menu → Shortcuts & help → Privacy & diagnostics**. Studio keeps a small summary on this Windows account by default. The preview build has no reporting destinations. Expand **View report** to inspect the JSON. **Export report** saves a new file that you can review and share yourself. Choose a new filename so you keep earlier exports.
+
+**Clear data** resets the local counts and any pending reports. Turning off local diagnostics also clears them and turns off both sharing options. A confirmation appears before clearing. Exports that you already saved are separate files.
+
+Studio records launches, unexpected exits, build outcomes, package setup, Git panel opens and commits, native agent edit outcomes, undo actions and PDF exports. It counts predefined errors including renderer crashes and out-of-memory exits. An interrupted session might reflect a power failure. Studio counts that separately from a confirmed process crash.
+
+The report excludes paper content, filenames, paths, Git branch names, accounts, prompts, package names, passwords, keys, screenshots, stack traces, memory dumps and device identifiers. Studio's agent, git, recovery, local history and TeX package stores are separate. Disabling diagnostics does not erase their data or disconnect their services. Using an AI provider can share paper context with it. Package downloads contact TeX mirrors. Code hosting operations contact the chosen remote.
+
+### What the numbers mean
+
+The [schema](../src/diagnostic-schema.ts) defines every accepted counter, incident and timing. Reports list the Studio version, Windows platform, schema version and upper time bounds in milliseconds. The final null bound covers times above 30 seconds. Each timing array contains sample counts in that order. The panel shows upper bounds for the median and 95th percentile. A single observation cannot establish typical performance.
+
+- The first page starts at the initial preview request for a project or root document. This excludes application startup.
+- An update starts at the latest editor invalidation and ends at the first PDF paint of that revision. It includes unsaved changes and agent imports. Restoring an old page or completing references later does not double count the edit.
+- Fast and full builds measure successful compiler work separately. They exclude the idle delay, cached restores and proposal trials. Failed builds have their own counts.
+- A native edit result measures the document tool's answer. A failure or missing confirmation can include a stale request. A single user request may use several tools.
+
+Studio stores the summary in `studio-diagnostics.json` in its user data folder. Ordinary updates are coalesced, so an abrupt exit may lose the last few seconds of counts. Changes to the Studio version reset counts. The local setting persists. Sharing preferences also depend on the configured destinations.
+
+### Optional reporting for a future distribution
+
+Studio switches off the embedded server’s own analytics and OpenTelemetry exporters separately. It removes inherited OpenTelemetry configuration from that process. Providers still have their own data practices.
+
+No vendor account is needed to build or use the local version. [The build script](../scripts/build.mjs) accepts a public Sentry ingestion DSN in `STUDIO_PUBLIC_SENTRY_DSN` and a public PostHog project token in `STUDIO_PUBLIC_POSTHOG_KEY` with `STUDIO_POSTHOG_REGION` set to `us` or `eu`. Set only the service you intend to offer. Never put personal API keys, management tokens or account credentials in these fields. Project files and renderer settings cannot provide destinations.
+
+Configured services appear as separate, optional controls. Sharing starts off. An enabled Do Not Track environment setting blocks it. Changing destinations requires new consent. Only new observations enter the in-memory reporting buffer. Opting out drops pending data and signals active requests to stop. Records already delivered cannot be recalled.
+
+| Service | What Studio sends after consent | Frequency |
+|---|---|---|
+| PostHog | Counts and timing buckets since opt-in or last send, app version, schema and a fresh random batch ID. No crash categories. | Approximately every five minutes when active and a best-effort flush at close |
+| Sentry | Fixed error category, random event ID, version and grouping fields. No raw exception or dump. | At most once per category per launch |
+
+Remote delivery is best effort. An application or machine failure can prevent delivery. Servers receive network metadata including the IP address. Configure retention, location, IP handling and access restrictions before enabling a hosted project. The batch ID changes with every report, so these events cannot measure distinct people or user retention. No website tracking is required.
+
+### Debugging a private beta without a reporting service
+
+Invite each tester to preview and export their summary after reproducing an issue. They can choose whether to share it. In the Studio source directory, run `node --experimental-transform-types scripts/beta-report.mjs first.json second.json` on exports they voluntarily provided. Use one latest export per test profile and version because counters accumulate. The command combines counts, error categories and timing ranges by app version, omitting unknown fields and filenames. It makes no network requests. It cannot identify individual people, show a stack trace or recover a paper. Ask separately for the steps that triggered an issue.
+
+### Verification
+
+Run `node --experimental-transform-types --test tests/diagnostics.test.mjs` for the controlled transport tests. Set `STUDIO_TEST_EXE` to the packaged executable and `STUDIO_TEST_SHOTS` to an empty evidence folder, then run `node tests/diagnostics-ui.cjs`. This test uses a disposable profile, deliberately crashes its own renderer and confirms recovery of the incident count. It checks export, privacy, focus, clear, local opt-out and restart. The remote protocol tests use an injected transport. Live vendor acceptance, retention policies and dashboards require a separate staging check.

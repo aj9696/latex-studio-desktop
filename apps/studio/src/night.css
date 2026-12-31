@@ -1,0 +1,273 @@
+/* Desktop chrome and editor only. The PDF paper, canvas and captured images keep their colors. */
+html[data-theme='night'] {
+  color-scheme: dark;
+  --ground: #161e24;
+  --surface: #1e252a;
+  --raised: #262e34;
+  --field: #192025;
+  --rule: #374147;
+  --edge: #4b5a62;
+  --hover: #313e45;
+  --ink: #e3ebee;
+  --mute: #aab9c1;
+  --accent: #85d1dd;
+  --active: #294651;
+  --good: #86dcb1;
+  --bad: #ffa2a0;
+  --warm: #f4c98a;
+  --tex-command: #89c6ff;
+  --tex-string: #ffb694;
+  --tex-punctuation: #bac4ce;
+  --tex-number: #7bdfcb;
+  --tex-comment: #9aadac;
+  background: var(--ground);
+  color: var(--ink);
+  accent-color: var(--accent);
+  scrollbar-color: #54626b transparent;
+
+  h1,
+  .tab.current,
+  .row.chosen {
+    color: var(--ink);
+  }
+  .project,
+  button.icon,
+  .row,
+  .row .lucide {
+    color: #c1cdd3;
+  }
+  .number,
+  .rootlabel,
+  .tab,
+  .status {
+    color: var(--mute);
+  }
+  .group + .group,
+  .tools,
+  .tab,
+  .review {
+    border-color: var(--rule);
+  }
+  .texicon,
+  .reviewhead > svg {
+    color: var(--accent);
+  }
+  .row .book,
+  .book {
+    color: var(--warm);
+  }
+  .row .red,
+  .red,
+  .logline,
+  .new-project p[role='alert'] {
+    color: var(--bad);
+  }
+  .dot {
+    background: var(--accent);
+  }
+  .row.chosen,
+  .row.chosen:hover {
+    background: var(--hover);
+  }
+  .tab:hover {
+    background: var(--raised);
+  }
+  main,
+  .status,
+  .ls-pdf-toolbar {
+    background: var(--surface);
+    border-color: var(--rule);
+  }
+  .handle,
+  .ls-pdf-divider {
+    background: var(--edge);
+  }
+  .handle:hover::after,
+  .handle:active::after {
+    background: #85d1dd55;
+  }
+
+  /* Inputs, shortcuts and action states */
+  .btn,
+  .cm-editor .cm-button {
+    background: var(--raised);
+    border-color: var(--edge);
+    color: var(--ink);
+  }
+  button:enabled:hover,
+  .cm-editor .cm-button:enabled:hover {
+    background: var(--hover);
+  }
+  .btn.primary:enabled {
+    background: #cbe9ed;
+    border-color: #cbe9ed;
+    color: #15282d;
+  }
+  .btn.primary:enabled:hover {
+    background: #e2f6f8;
+  }
+  .btn.primary:focus-visible {
+    outline-color: #1c6772;
+  }
+  .btn:disabled {
+    opacity: 1;
+    color: #8d9ba2;
+    border-color: var(--rule);
+    background: var(--surface);
+  }
+  select,
+  option,
+  .new-project input,
+  .cm-editor .cm-textfield {
+    background: var(--field);
+    border-color: var(--edge);
+    color: var(--ink);
+  }
+  ::placeholder {
+    color: var(--mute);
+    opacity: 1;
+  }
+  .shortcut kbd,
+  .new-project input[readonly],
+  .selected {
+    background: var(--surface);
+    color: var(--ink);
+  }
+  dialog::backdrop {
+    background: rgb(3 8 11 / 64%);
+  }
+  .help,
+  dialog,
+  .cm-editor .cm-tooltip {
+    color: var(--ink);
+    background: var(--raised);
+    border-color: var(--edge);
+    box-shadow: 0 8px 28px #05090c55;
+  }
+  .status .lucide-circle-check,
+  .ls-pdf-state[data-kind='live'] {
+    color: var(--good);
+  }
+  .accepted {
+    background: #1b3932;
+    color: var(--good);
+  }
+  .message,
+  .setup {
+    background: #223e48;
+    color: #c2e8f1;
+  }
+  .feedback,
+  .stale {
+    background: #423425;
+    color: var(--warm);
+  }
+
+  /* Source, completion and find */
+  .sourcearea .cm-editor {
+    color: var(--ink);
+  }
+  .sourcearea .cm-scroller,
+  .ls-pdf-viewport {
+    scrollbar-color: #54626b transparent;
+  }
+  .cm-editor .cm-gutters {
+    background: var(--surface);
+    color: #91a0aa;
+  }
+  .cm-editor .cm-content {
+    caret-color: var(--accent);
+  }
+  .cm-editor .cm-activeLine {
+    background: #6996a920;
+    color: var(--ink);
+  }
+  .cm-editor .cm-activeLineGutter {
+    background: #27333a;
+    color: var(--accent);
+  }
+  .cm-editor .cm-selectionBackground,
+  .cm-editor.cm-focused .cm-selectionBackground {
+    background: #334f62 !important;
+  }
+  .cm-editor .cm-selectionMatch,
+  .cm-editor .cm-matchingBracket {
+    background: #568b9855;
+    outline: 1px solid #76b6c3;
+  }
+  .cm-editor .cm-nonmatchingBracket {
+    background: #723940;
+    color: #ffe5e2;
+  }
+  .cm-editor .cm-searchMatch {
+    background: #96712665;
+    outline: 1px solid #bd9650;
+  }
+  .cm-editor .cm-searchMatch-selected {
+    background: #9c732e88;
+    outline-color: #ffe1a4;
+  }
+  .cm-editor .cm-panels {
+    background: var(--raised);
+    border-color: var(--edge);
+    color: var(--ink);
+  }
+  .cm-editor .cm-panel button[name='close'] {
+    color: var(--ink);
+  }
+  .cm-editor .cm-tooltip-autocomplete li[aria-selected] {
+    background: var(--active);
+    color: #e6fbff;
+  }
+  .cm-completionMatchedText {
+    color: var(--accent);
+  }
+  .inline-hint {
+    color: #99b0b9;
+  }
+
+  header [aria-pressed='true'],
+  .ls-pdf-tool[aria-pressed='true'] {
+    background: var(--active);
+    color: #b9edf4;
+  }
+
+  /* Only the surround changes. */
+  .ls-pdf-root,
+  .large-page {
+    background: #12171b;
+    color: var(--ink);
+  }
+  .ls-pdf-current {
+    background: var(--field);
+    border-color: var(--edge);
+  }
+  .ls-pdf-count,
+  .ls-pdf-blank {
+    color: var(--mute);
+  }
+  .ls-pdf-tool:disabled {
+    color: #86949c;
+  }
+  .ls-pdf-root :focus-visible {
+    outline-color: var(--accent);
+  }
+  .ls-pdf-state[data-kind='busy'] {
+    color: var(--accent);
+  }
+  .ls-pdf-state[data-kind='error'] {
+    color: var(--bad);
+  }
+  .ls-pdf-notice {
+    color: #ffbdb6;
+    background: #46272c;
+  }
+  .ls-pdf-page {
+    color-scheme: light;
+    outline-color: #384148;
+  }
+}
+html[data-theme='night'] .asset-tools {
+  background: var(--surface);
+  color: var(--ink);
+}

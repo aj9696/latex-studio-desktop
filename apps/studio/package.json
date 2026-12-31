@@ -1,0 +1,53 @@
+{
+  "name": "latex-studio-workspace",
+  "productName": "LaTeX Studio Workspace",
+  "version": "0.6.0",
+  "private": true,
+  "description": "LaTeX Studio for Windows. Write, preview and edit papers with your agent.",
+  "main": "dist/main.cjs",
+  "scripts": {
+    "benchmark": "node --experimental-transform-types tests/benchmark/run.mjs",
+    "benchmark:final": "node --experimental-transform-types tests/benchmark/final.mjs",
+    "benchmark:followups": "node --experimental-transform-types tests/benchmark/sequence.mjs && node --experimental-transform-types --test tests/benchmark/followups.mjs",
+    "tools:smoke": "node tests/tools-smoke.cjs",
+    "desktop": "node tests/desktop.cjs",
+    "provider": "node tests/provider.cjs",
+    "flow": "node tests/paper-flow.cjs && node tests/source-block.cjs",
+    "installed": "node tests/installed.cjs",
+    "build": "node scripts/build.mjs",
+    "check": "tsc --noEmit",
+    "test": "node --experimental-transform-types --test paper/*.test.mjs tests/watermark.test.mjs tests/compiler-assets.test.mjs tests/tex-*.test.mjs tests/diagnostics.test.mjs tests/git-workflow.test.mjs tests/benchmark/score.test.mjs",
+    "runtime": "node scripts/prepare-runtime.mjs",
+    "package": "npm run build && node scripts/package.mjs",
+    "installer": "node scripts/windows-installer.mjs"
+  },
+  "dependencies": {
+    "@codemirror/autocomplete": "^6.20.4",
+    "@codemirror/commands": "^6.8.1",
+    "@codemirror/language": "^6.11.0",
+    "@codemirror/legacy-modes": "^6.5.1",
+    "@codemirror/search": "^6.5.10",
+    "@codemirror/state": "^6.5.2",
+    "@codemirror/view": "^6.36.5",
+    "@fontsource/ibm-plex-mono": "^5.2.0",
+    "@fontsource/ibm-plex-sans": "^5.2.0",
+    "@lezer/highlight": "^1.2.1",
+    "diff": "^9.0.0",
+    "lucide-react": "0.510.0",
+    "pdfjs-dist": "4.10.38",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "electron": "45.8.3",
+    "esbuild": "^0.25.4",
+    "pe-library": "2.0.3",
+    "playwright-core": "^1.56.0",
+    "prettier": "^3.5.3",
+    "resedit": "^3.1.1",
+    "typescript": "^5.8.3"
+  }
+}

@@ -1,0 +1,11 @@
+node_modules/
+dist/
+release/
+test-output/
+tools/
+.env
+.env.*
+*.pem
+*.pfx
+*.log
+*.tsbuildinfo

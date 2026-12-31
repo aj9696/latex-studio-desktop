@@ -1,0 +1,41 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,graphicx}
+\title{Spreading of a Gaussian Wave Packet}
+\author{Mira Shah}
+\date{}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+A narrow wave packet spreads faster in free space.
+We track its width over time and compare the
+analytic prediction with a numerical solution.
+\end{abstract}
+
+\section{Free propagation}
+We follow the packet in its moving frame.
+The probability density is
+\begin{equation}
+  \rho(x,t) = |\psi(x,t)|^2.
+\end{equation}
+For an initial width $\sigma_0$ and a dispersion
+time $\tau$, the width grows according to
+\begin{equation}
+  \sigma(t) = \sigma_0 \sqrt{1 + (t/\tau)^2}.
+  \label{eq:width}
+\end{equation}
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=.94\linewidth]{figures/packet}
+  \caption{Probability density from $t=0$ to $3\tau$.}
+  \label{fig:packet}
+\end{figure}
+
+\clearpage
+\input{sections/methods}
+\input{sections/results}
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}
