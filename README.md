@@ -6,6 +6,10 @@
 
 This is an independent, unofficial project based on [T3 Code](https://github.com/pingdotgg/t3code) source. It is unaffiliated with T3 Tools, Inc. T3 Tools, Inc. does not endorse or maintain LaTeX Studio.
 
+## Download the Windows beta
+
+[Get LaTeX Studio 0.6.0 for Windows x64](https://github.com/aj9696/latex-studio-desktop/releases/tag/v0.6.0). Download **LaTeX-Studio-Setup.exe** from the release assets. This beta is **unsigned**. Windows may show an unknown publisher warning and managed devices may block installation. Check the SHA-256 on the release page before running the installer.
+
 ## What you can do
 
 - Edit the [sample article](apps/studio/sample/main.tex) or open a folder. Watch the PDF update from unsaved source. A failed build leaves the last good page visible.

@@ -10,7 +10,7 @@ import {
 // Public ingestion identifiers only, supplied by the release build. No project,
 // webview, preference file or runtime environment can choose a destination.
 export type Destinations = { sentry?: string; posthog?: string; region?: string }
-type Send = (url: string, init: RequestInit) => Promise<unknown>
+type Send = (url: string, init: RequestInit) => Promise<Pick<Response, 'ok'>>
 const off = (): Sharing => ({ analytics: false, crashes: false })
 const increment = <K extends string>(map: Partial<Record<K, number>>, key: K) => {
   map[key] = Math.min(1e9, (map[key] ?? 0) + 1)
@@ -33,6 +33,7 @@ export class Diagnostics {
   private readonly dnt: boolean
   private readonly send: Send
   private sharing = off()
+  private failed = off()
   private local = true
   private writable = true
   private running = true
@@ -79,6 +80,7 @@ export class Diagnostics {
   view(): DiagnosticView {
     return {
       report: this.report(this.totals), local: this.local, sharing: { ...this.sharing },
+      failed: { ...this.failed },
       configured: { analytics: !!this.endpoints.analytics, crashes: !!this.endpoints.crashes },
       writable: this.writable, doNotTrack: this.dnt,
     }
@@ -105,6 +107,7 @@ export class Diagnostics {
   private resetPending() {
     this.abort.abort()
     this.abort = new AbortController()
+    this.failed = off()
     clearTimeout(this.batch)
     this.batch = undefined
     this.pending = emptyTotals()
@@ -148,14 +151,18 @@ export class Diagnostics {
     if (this.sharing.analytics) timing(this.pending, name, ms)
     this.changed()
   }
-  private async transmit(url: string, body: string, type: string) {
+  private async transmit(channel: keyof Sharing, url: string, body: string, type: string) {
+    const { signal } = this.abort
+    let accepted = false
     try {
-      await this.send(url, {
+      const response = await this.send(url, {
         method: 'POST', redirect: 'error', credentials: 'omit', referrerPolicy: 'no-referrer',
-        signal: AbortSignal.any([this.abort.signal, AbortSignal.timeout(3500)]),
+        signal: AbortSignal.any([signal, AbortSignal.timeout(3500)]),
         headers: { 'Content-Type': type }, body,
       })
-    } catch { /* Best effort only. Never retain a delivery queue or make writing wait. */ }
+      accepted = response.ok
+    } catch { /* Never store response text, connection details or a retry queue. */ }
+    if (!signal.aborted) this.failed[channel] = !accepted
   }
   async flush() {
     clearTimeout(this.batch)
@@ -165,7 +172,7 @@ export class Diagnostics {
     const report = this.report(this.pending)
     this.pending = emptyTotals()
     if (!Object.keys(report.counts).length && !Object.keys(report.timings).length) return
-    await this.transmit(target.url, JSON.stringify({
+    await this.transmit('analytics', target.url, JSON.stringify({
       api_key: target.token, event: 'studio_summary',
       properties: {
         distinct_id: randomUUID(), $process_person_profile: false, $geoip_disable: true,
@@ -176,19 +183,22 @@ export class Diagnostics {
   incident(name: Incident) {
     if (!this.running || !this.local || !incidents.includes(name)) return
     increment(this.totals.incidents, name)
-    const first = !this.reported.has(name)
-    if (first) this.persist()
+    if (this.totals.incidents[name] === 1) this.persist()
     else this.changed()
-    this.reported.add(name)
     const target = this.endpoints.crashes
-    if (!first || !this.sharing.crashes || !target) return
+    if (!this.sharing.crashes || !target || this.reported.has(name)) return
+    this.reported.add(name)
     const id = randomUUID().replaceAll('-', '')
+    // Keep delivery probes out of real issue groups, including first-seen statistics.
+    const probe = this.release === '0.0.0'
     const envelope = [
       { event_id: id, dsn: target.dsn }, { type: 'event' },
       { event_id: id, platform: 'other', level: 'error', release: this.release,
-        message: name, fingerprint: ['studio', name] },
+        environment: probe ? 'synthetic' : 'beta',
+        message: probe ? 'Studio delivery test' : name,
+        fingerprint: probe ? ['studio', 'delivery-test'] : ['studio', name] },
     ].map(v => JSON.stringify(v)).join('\n') + '\n'
-    void this.transmit(target.url, envelope, 'application/x-sentry-envelope')
+    return this.transmit('crashes', target.url, envelope, 'application/x-sentry-envelope')
   }
   close() {
     if (!this.running) return

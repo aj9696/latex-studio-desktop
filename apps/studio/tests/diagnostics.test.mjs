@@ -33,8 +33,11 @@ function fixture(t) {
   const root = fs.mkdtempSync(join(tmpdir(), 'studio-health-'))
   const calls = []
   const instances = []
-  const init = (dest = endpoints, dnt = false) => {
-    const d = new Diagnostics(root, '0.6.0', dest, async (url, init) => calls.push({ url, init }), dnt)
+  const init = (dest = endpoints, dnt = false, send = async (url, init) => {
+    calls.push({ url, init })
+    return { ok: true }
+  }) => {
+    const d = new Diagnostics(root, '0.6.0', dest, send, dnt)
     instances.push(d)
     return d
   }
@@ -101,6 +104,8 @@ test('consent is per destination, prospective, interruptible and scoped to the r
   assert.equal(event.event_id, head.event_id)
   assert.equal(item.type, 'event')
   assert.equal(event.message, 'gpuCrash')
+  assert.equal(event.environment, 'beta')
+  assert.deepEqual(event.fingerprint, ['studio', 'gpuCrash'])
   assert(!JSON.stringify(calls).includes(secret))
   for (const { init } of calls) {
     assert.equal(init.redirect, 'error')
@@ -117,6 +122,21 @@ test('consent is per destination, prospective, interruptible and scoped to the r
   reopened.close()
   const changed = init({ ...endpoints, region: 'us' })
   assert.deepEqual(changed.view().sharing, { analytics: false, crashes: false })
+})
+
+test('delivery checks cannot create a false first occurrence of a real issue', async t => {
+  const { file, calls } = fixture(t)
+  const probe = new Diagnostics(join(file, '..'), '0.0.0', endpoints, async (_, init) => {
+    calls.push(init)
+    return { ok: true }
+  }, false)
+  probe.set('crashes', true)
+  await probe.incident('rendererError')
+  probe.close()
+  const event = JSON.parse(calls[0].body.trim().split('\n')[2])
+  assert.equal(event.environment, 'synthetic')
+  assert.equal(event.message, 'Studio delivery test')
+  assert.deepEqual(event.fingerprint, ['studio', 'delivery-test'])
 })
 
 test('no endpoints or Do Not Track prevents uploads, clearing and local opt-out persist', async t => {
@@ -154,5 +174,42 @@ test('unclean termination is separate from a confirmed crash and never a retroac
   assert.equal(next.view().report.counts.uncleanExit, 1)
   assert.equal(next.view().report.incidents.mainException, 1)
   assert.deepEqual(calls, [])
+})
+
+test('an incident before consent never consumes the first report after consent', async t => {
+  const { init, calls } = fixture(t)
+  const d = init()
+  d.incident('rendererCrash')
+  d.set('crashes', true)
+  assert.equal(calls.length, 0)
+  await d.incident('rendererCrash')
+  await d.incident('rendererCrash')
+  assert.equal(calls.length, 1)
+  assert.equal(d.view().report.incidents.rendererCrash, 3)
+})
+
+test('connection failures and rejected requests expose only local per-service flags', async t => {
+  const { init, file } = fixture(t)
+  let online = false
+  const d = init(endpoints, false, async url => {
+    if (online) return new Response(null, {status: 200})
+    if (url.includes('sentry.io')) throw Error(secret)
+    return new Response(secret, {status: 403})
+  })
+  d.set('analytics', true)
+  d.set('crashes', true)
+  await d.incident('rendererError')
+  d.count('agentEdit')
+  await d.flush()
+  assert.deepEqual(d.view().failed, {analytics:true,crashes:true})
+  assert(!JSON.stringify(d.view()).includes(secret))
+  assert(!fs.readFileSync(file,'utf8').includes(secret))
+  assert(!('failed' in d.view().report))
+  online = true
+  d.count('previewOk')
+  await d.flush()
+  assert.deepEqual(d.view().failed, {analytics:false,crashes:true})
+  d.clear()
+  assert.deepEqual(d.view().failed, {analytics:false,crashes:false})
 })
 

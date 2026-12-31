@@ -2,7 +2,9 @@
 
 ### For writers
 
-Open **Project menu → Shortcuts & help → Privacy & diagnostics**. Studio keeps a small summary on this Windows account by default. The preview build has no reporting destinations. Expand **View report** to inspect the JSON. **Export report** saves a new file that you can review and share yourself. Choose a new filename so you keep earlier exports.
+Open **Project menu → Shortcuts & help → Privacy & diagnostics**. Studio keeps a small summary on this Windows account by default. In the hosted beta, you can share future usage totals with PostHog or future error categories with Sentry. Both choices start off. You can enable either independently or leave both off. Builds without reporting destinations omit these choices.
+
+Expand **View report** to inspect the local JSON. **Export report** saves a new file that you can review and share yourself. Choose a new filename so you keep earlier exports.
 
 **Clear data** resets the local counts and any pending reports. Turning off local diagnostics also clears them and turns off both sharing options. A confirmation appears before clearing. Exports that you already saved are separate files.
 
@@ -21,7 +23,7 @@ The [schema](../src/diagnostic-schema.ts) defines every accepted counter, incide
 
 Studio stores the summary in `studio-diagnostics.json` in its user data folder. Ordinary updates are coalesced, so an abrupt exit may lose the last few seconds of counts. Changes to the Studio version reset counts. The local setting persists. Sharing preferences also depend on the configured destinations.
 
-### Optional reporting for a future distribution
+### Optional reporting in the Windows beta
 
 Studio switches off the embedded server’s own analytics and OpenTelemetry exporters separately. It removes inherited OpenTelemetry configuration from that process. Providers still have their own data practices.
 
@@ -32,9 +34,11 @@ Configured services appear as separate, optional controls. Sharing starts off. A
 | Service | What Studio sends after consent | Frequency |
 |---|---|---|
 | PostHog | Counts and timing buckets since opt-in or last send, app version, schema and a fresh random batch ID. No crash categories. | Approximately every five minutes when active and a best-effort flush at close |
-| Sentry | Fixed error category, random event ID, version and grouping fields. No raw exception or dump. | At most once per category per launch |
+| Sentry | Fixed error category, random event ID, version, environment and grouping fields. No raw exception or dump. | At most once per category per launch |
 
-Remote delivery is best effort. An application or machine failure can prevent delivery. Servers receive network metadata including the IP address. Configure retention, location, IP handling and access restrictions before enabling a hosted project. The batch ID changes with every report, so these events cannot measure distinct people or user retention. No website tracking is required.
+Remote delivery is best effort. An application or machine failure can prevent delivery. Both hosted beta projects use US ingestion endpoints. The services receive the connection IP address. The beta projects have IP storage prevention enabled in Sentry and IP anonymization enabled in PostHog. Studio requests no PostHog person profiles or geolocation enrichment. The batch ID changes with every report, so these events cannot measure distinct people or user retention. No website tracking is required.
+
+Use the PostHog **LaTeX Studio · Beta health** dashboard to compare outcomes by app version. Each report can cover many actions. The PDF speed table counts edits within 500 ms and first pages within one second, using inclusive upper bounds. Empty tables mean there are no matching reports for that period. A failed TeX build alone does not establish a Studio defect. In Sentry, filter the **latex-studio-beta** project to the **beta** environment for real incidents.
 
 ### Debugging a private beta without a reporting service
 
@@ -42,4 +46,8 @@ Invite each tester to preview and export their summary after reproducing an issu
 
 ### Verification
 
-Run `node --experimental-transform-types --test tests/diagnostics.test.mjs` for the controlled transport tests. Set `STUDIO_TEST_EXE` to the packaged executable and `STUDIO_TEST_SHOTS` to an empty evidence folder, then run `node tests/diagnostics-ui.cjs`. This test uses a disposable profile, deliberately crashes its own renderer and confirms recovery of the incident count. It checks export, privacy, focus, clear, local opt-out and restart. The remote protocol tests use an injected transport. Live vendor acceptance, retention policies and dashboards require a separate staging check.
+Before packaging, use the public ingestion settings for the beta projects in the build shell. Run `node --experimental-transform-types scripts/check-reporting.mjs` for an offline check. Add `--send` only when ready to send a synthetic event to each configured service. The probe uses a disposable profile, honors Do Not Track and reserves version `0.0.0` for tests. In Sentry, check for **Studio delivery test** in the **synthetic** environment. It groups separately from real errors. In PostHog, check **Delivery check · synthetic only** for `studio_summary` with a single `previewOk`. The synthetic 320 ms edit and 970 ms first page exercise the histogram bins. The other five tables exclude these reports. A successful HTTP response alone cannot verify dashboard delivery.
+
+On a configured build, open the diagnostics panel to check whether the last attempt to reach either service failed. These flags are held in memory for the session. Neither response content nor error text enters the local report. Incidents recorded before consent never consume the first permitted report of that category.
+
+Run `node --experimental-transform-types --test tests/diagnostics.test.mjs` for the controlled transport tests. Set `STUDIO_TEST_EXE` to the packaged executable and `STUDIO_TEST_SHOTS` to an empty evidence folder, then run `node tests/diagnostics-ui.cjs`. This test uses a disposable profile, deliberately crashes its own renderer and confirms recovery of the incident count. It checks export, privacy, focus, clear, local opt-out and restart. Run `node tests/hosted-diagnostics-ui.cjs` on a build configured with both services to check opt-in defaults and Do Not Track without sending reports. For a fresh install of the hosted build, run `node tests/installed.cjs --hosted` with `STUDIO_OUTPUT` pointing to the release folder. Review vendor retention settings, access and privacy disclosures before public distribution.

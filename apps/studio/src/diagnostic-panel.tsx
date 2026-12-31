@@ -58,6 +58,8 @@ export function DiagnosticPanel({ close }: { close: () => void }) {
             Share future error categories with Sentry</label>}
           <p>Optional reports include Studio’s version. Services receive your IP address
             when you connect. Turn sharing off to stop future reports.</p>
+          {view.failed.crashes && <p role="status">The last error report could not reach Sentry.</p>}
+          {view.failed.analytics && <p role="status">The last usage summary could not reach PostHog.</p>}
         </>}
         <p>{sending ? 'Sharing is on for the selected reports.' :
           view.doNotTrack ? 'Diagnostic sharing is blocked by Do Not Track.' :

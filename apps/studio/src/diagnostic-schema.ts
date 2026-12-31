@@ -28,6 +28,7 @@ export type Sharing = { analytics: boolean; crashes: boolean }
 export type DiagnosticView = {
   report: DiagnosticReport
   sharing: Sharing
+  failed: Sharing
   configured: Sharing
   local: boolean
   doNotTrack: boolean

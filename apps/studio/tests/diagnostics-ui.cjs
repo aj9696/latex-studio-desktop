@@ -87,12 +87,22 @@ async function run() {
   const profile = await app.evaluate(({ app }) => app.getPath('userData'))
   assert.equal(profile, test.profile)
   assert.equal(fs.readFileSync(path.join(test.work, 'test-studio-profile'), 'utf8'), 'disposable')
+  assert.equal(inspect().local, true)
+  assert.equal(inspect().crashes, false)
   const crash = page.waitForEvent('crash', { timeout: 12000 })
-  await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].webContents.forcefullyCrashRenderer())
-  await crash
-  for (let i = 0; i < 80 && !inspect().incidents.rendererCrash; i++)
-    await new Promise(resolve => setTimeout(resolve, 100))
-  assert.equal(inspect().incidents.rendererCrash, 1)
+  const loss = app.evaluate(({ app, BrowserWindow }) => new Promise((resolve, reject) => {
+    const target = BrowserWindow.getAllWindows()[0].webContents
+    const timer = setTimeout(() => reject(Error('No Electron renderer loss event')), 15000)
+    app.on('render-process-gone', (_, contents, info) => {
+      if (contents !== target) return
+      clearTimeout(timer)
+      resolve({ reason: info.reason, code: info.exitCode })
+    })
+    target.forcefullyCrashRenderer()
+  }))
+  const [, termination] = await Promise.all([crash, loss])
+  console.log('Test renderer termination', termination)
+  assert.equal(inspect().incidents.rendererCrash, 1, 'Recorded incidents: ' + JSON.stringify(inspect().incidents))
   await stop()
   await start()
   const restored = await page.evaluate(() => window.studio.diagnostics('view'))

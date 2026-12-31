@@ -133,6 +133,7 @@ if (process.argv.includes('--verify-bundle')) {
 } else {
   check('source-block.cjs')
   check('diagnostics-ui.cjs')
+  if (process.argv.includes('--hosted')) check('hosted-diagnostics-ui.cjs')
   check('git-workflow.cjs')
   check('provider.cjs')
   check('tools-smoke.cjs')
