@@ -61,7 +61,7 @@ async function run() {
   const data = JSON.parse(fs.readFileSync(file, 'utf8'))
   assert.equal(data.incidents.rendererError, 1)
   assert.equal(data.incidents.rendererRejection, 1)
-  assert.equal(data.version, '0.6.0')
+  assert.equal(data.version, require('../package.json').version)
   assert(data.timings.firstPage && data.timings.editToPage)
   assert(!JSON.stringify(data).includes(sensitive))
   assert(!fs.readFileSync(record, 'utf8').includes(sensitive))

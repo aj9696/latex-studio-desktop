@@ -1,6 +1,8 @@
-# Diagnostics in Studio 0.6.0
+# Diagnostics in Studio 0.6.1
 
 ### For writers
+
+On first launch, the Windows beta asks whether to share diagnostics. Both boxes start unchecked. **Keep private**, Escape, or a click outside the dialog leaves both off, even if you checked a box. **Share selected** enables only the reports you choose. The app remembers your choice. Upgrading from 0.6.0 keeps your previous preferences and skips this dialog. Do Not Track blocks the prompt and sharing.
 
 Open **Project menu → Shortcuts & help → Privacy & diagnostics**. Studio keeps a small summary on this Windows account by default. In the hosted beta, you can share future usage totals with PostHog or future error categories with Sentry. Both choices start off. You can enable either independently or leave both off. Builds without reporting destinations omit these choices.
 

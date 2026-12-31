@@ -1,5 +1,5 @@
 import { createHash, randomUUID } from 'node:crypto'
-import { lstatSync, readFileSync, writeFileSync, renameSync, unlinkSync } from 'node:fs'
+import { existsSync, lstatSync, readFileSync, writeFileSync, renameSync, unlinkSync } from 'node:fs'
 import { join } from 'node:path'
 import {
   counters, incidents, emptyTotals, safeTotals, timing, limits,
@@ -35,6 +35,7 @@ export class Diagnostics {
   private sharing = off()
   private failed = off()
   private local = true
+  private firstRunPending = false
   private writable = true
   private running = true
   private totals = emptyTotals()
@@ -52,6 +53,7 @@ export class Diagnostics {
     this.dnt = dnt
     this.endpoints = routes(destinations)
     this.policy = createHash('sha256').update(JSON.stringify(this.endpoints)).digest('hex')
+    const canOffer = !dnt && !!(this.endpoints.analytics || this.endpoints.crashes)
     let interrupted = false
     try {
       const file = lstatSync(this.target)
@@ -65,9 +67,16 @@ export class Diagnostics {
       if (this.local && !dnt && last.policy === this.policy) {
         this.sharing.analytics = !!this.endpoints.analytics && last.analytics === true
         this.sharing.crashes = !!this.endpoints.crashes && last.crashes === true
+        // Older records have no marker. A background save on first launch must
+        // keep the choice open until the writer explicitly answers it.
+        this.firstRunPending = canOffer && last.firstRunPending === true &&
+          last.analytics === false && last.crashes === false
       }
     } catch (e) {
       if ((e as NodeJS.ErrnoException).code !== 'ENOENT') this.local = false
+      else this.firstRunPending = canOffer && ![
+        'Wave packet dynamics', 'last-project.dpapi', 'last-book.bin', 'templates.dpapi', 'tex-downloads.json',
+      ].some(name => existsSync(join(profile, name)))
     }
     this.count('launch')
     if (interrupted) this.count('uncleanExit')
@@ -82,6 +91,7 @@ export class Diagnostics {
       report: this.report(this.totals), local: this.local, sharing: { ...this.sharing },
       failed: { ...this.failed },
       configured: { analytics: !!this.endpoints.analytics, crashes: !!this.endpoints.crashes },
+      showFirstRunChoice: this.firstRunPending && this.writable,
       writable: this.writable, doNotTrack: this.dnt,
     }
   }
@@ -92,7 +102,7 @@ export class Diagnostics {
     try {
       const record = {
         ...this.report(this.totals), running: this.running && this.local, local: this.local,
-        policy: this.policy, ...this.sharing,
+        policy: this.policy, firstRunPending: this.firstRunPending, ...this.sharing,
       }
       writeFileSync(temp, JSON.stringify(record), { flag: 'wx', mode: 0o600 })
       renameSync(temp, this.target)
@@ -112,9 +122,25 @@ export class Diagnostics {
     this.batch = undefined
     this.pending = emptyTotals()
   }
-  set(option: keyof Sharing | 'local', value: boolean) {
+  private validateOption(option: keyof Sharing | 'local', value: boolean) {
     if (typeof value !== 'boolean' || !['local','analytics','crashes'].includes(option))
       throw Error('Invalid diagnostics setting.')
+    if (option !== 'local' && value && (!this.local || this.dnt || !this.endpoints[option]))
+      throw Error('Sharing is disabled for this build.')
+  }
+  setFirstRun({ analytics, crashes }: Sharing) {
+    if (!this.firstRunPending || !this.writable) throw Error('Diagnostics choice is unavailable.')
+    this.validateOption('analytics', analytics)
+    this.validateOption('crashes', crashes)
+    this.sharing = { analytics, crashes }
+    this.firstRunPending = false
+    this.resetPending()
+    this.persist()
+    if (!this.writable) this.firstRunPending = true
+  }
+  set(option: keyof Sharing | 'local', value: boolean) {
+    this.validateOption(option, value)
+    this.firstRunPending = false
     if (option === 'local') {
       this.local = value
       if (!value) {
@@ -122,8 +148,6 @@ export class Diagnostics {
         this.totals = emptyTotals()
       }
     } else {
-      if (value && (!this.local || this.dnt || !this.endpoints[option]))
-        throw Error('Sharing is disabled for this build.')
       this.sharing[option] = value
     }
     this.resetPending()

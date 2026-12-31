@@ -32,13 +32,13 @@ export type DiagnosticView = {
   configured: Sharing
   local: boolean
   doNotTrack: boolean
+  showFirstRunChoice: boolean
   writable: boolean
   exported?: boolean
 }
-export type DiagnosticAction = 'view' | 'export' | 'clear' | {
-  option: keyof Sharing | 'local'
-  value: boolean
-}
+export type DiagnosticAction = 'view' | 'export' | 'clear'
+  | { option: keyof Sharing | 'local'; value: boolean }
+  | ({ option: 'firstRun' } & Sharing)
 export type RendererSignal = 'rendererError' | 'rendererRejection' | 'firstPage' | 'editToPage'
   | 'agentUndo' | 'gitOpened'
 export const emptyTotals = (): Totals => ({ counts: {}, incidents: {}, timings: {} })

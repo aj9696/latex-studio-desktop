@@ -64,7 +64,10 @@ ipcMain.handle('diagnostics', async (event, action: DiagnosticAction) => {
     return { ...snapshot, exported: true }
   }
   if (action === 'clear') health.clear()
-  else if (action && typeof action === 'object') health.set(action.option, action.value)
+  else if (action && typeof action === 'object') {
+    if (action.option === 'firstRun') health.setFirstRun(action)
+    else health.set(action.option, action.value)
+  }
   return health.view()
 })
 let dirty = false

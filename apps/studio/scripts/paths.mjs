@@ -16,5 +16,5 @@ export const tools = path.resolve(
 )
 export const output = path.resolve(
   process.env.STUDIO_OUTPUT ||
-    (embedded ? path.join(parent, 'release/studio-060-beta') : path.join(app, 'release')),
+    (embedded ? path.join(parent, 'release/studio-061-beta') : path.join(app, 'release')),
 )

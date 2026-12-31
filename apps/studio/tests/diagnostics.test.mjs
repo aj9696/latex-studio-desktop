@@ -7,6 +7,7 @@ import { Diagnostics, routes } from '../src/diagnostics.ts'
 import { percentile, safeTotals } from '../src/diagnostic-schema.ts'
 import { combine } from '../scripts/beta-report.mjs'
 
+const { version } = JSON.parse(fs.readFileSync(new URL('../package.json', import.meta.url), 'utf8'))
 const endpoints = {
   posthog: 'phc_' + 'x'.repeat(40), region: 'eu',
   sentry: 'https://' + 'a'.repeat(32) + '@o12.ingest.us.sentry.io/123',
@@ -21,10 +22,10 @@ test('offline beta report combines only fixed measurements, without exposing fil
   const paths = [1,2].map(n => file+secret+n+'.json')
   for (const path of paths) fs.writeFileSync(path,JSON.stringify({...report,other:secret,counts:{launch:1,[secret]:42}}))
   const result = combine(paths)
-  assert.equal(result['0.6.0'].reports,2)
-  assert.equal(result['0.6.0'].incidents.rendererCrash,2)
-  assert.equal(result['0.6.0'].timings.firstPage.median,'≤ 250 ms')
-  assert.equal(result['0.6.0'].timings.firstPage.samples,2)
+  assert.equal(result[version].reports,2)
+  assert.equal(result[version].incidents.rendererCrash,2)
+  assert.equal(result[version].timings.firstPage.median,'≤ 250 ms')
+  assert.equal(result[version].timings.firstPage.samples,2)
   assert(!JSON.stringify(result).includes(secret))
   assert.throws(() => combine([paths[0],paths[0]]))
   assert.throws(() => combine([file]))
@@ -37,7 +38,7 @@ function fixture(t) {
     calls.push({ url, init })
     return { ok: true }
   }) => {
-    const d = new Diagnostics(root, '0.6.0', dest, send, dnt)
+    const d = new Diagnostics(root, version, dest, send, dnt)
     instances.push(d)
     return d
   }
@@ -47,6 +48,133 @@ function fixture(t) {
   })
   return { init, calls, file: join(root,'studio-diagnostics.json') }
 }
+test('background saves keep the first-run choice open until an explicit decline', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] })
+  const { init, calls, file } = fixture(t)
+  const d = init()
+  const off = { analytics: false, crashes: false }
+  assert.equal(d.view().showFirstRunChoice, true)
+  assert.deepEqual(d.view().sharing, off)
+  d.count('previewOk')
+  t.mock.timers.tick(5000)
+  assert.equal(JSON.parse(fs.readFileSync(file, 'utf8')).counts.previewOk, 1)
+  await d.incident('rendererError')
+  await d.flush()
+  d.close()
+  fs.mkdirSync(join(file, '..', 'Wave packet dynamics'))
+  const next = init()
+  assert.equal(next.view().showFirstRunChoice, true)
+  next.setFirstRun(off)
+  assert.equal(next.view().showFirstRunChoice, false)
+  assert.throws(() => next.setFirstRun({ analytics: true, crashes: true }))
+  next.clear()
+  next.close()
+  const reopened = init()
+  assert.equal(reopened.view().showFirstRunChoice, false)
+  assert.deepEqual(reopened.view().sharing, off)
+  assert.deepEqual(calls, [])
+})
+
+test('first-run opt-ins are atomic, per service and prospective', async t => {
+  const { init, calls, file } = fixture(t)
+  const analyticsOnly = { posthog: endpoints.posthog }
+  const d = init(analyticsOnly)
+  const original = fs.readFileSync(file, 'utf8')
+  assert.equal(d.view().showFirstRunChoice, true)
+  assert.throws(() => d.setFirstRun({ analytics: true, crashes: true }))
+  assert.throws(() => d.setFirstRun({ analytics: true, crashes: 'false' }))
+  assert.throws(() => d.setFirstRun({ analytics: true }))
+  assert.equal(fs.readFileSync(file, 'utf8'), original)
+  assert.equal(d.view().showFirstRunChoice, true)
+  assert.deepEqual(d.view().sharing, { analytics: false, crashes: false })
+  d.count('agentEdit')
+  const choice = { analytics: true, crashes: false }
+  d.setFirstRun({ ...choice, other: secret })
+  assert.equal(d.view().showFirstRunChoice, false)
+  assert.deepEqual(d.view().sharing, choice)
+  assert(!fs.readFileSync(file, 'utf8').includes(secret))
+  assert(!('firstRunPending' in d.view().report))
+  d.count('previewOk')
+  await d.incident('rendererError')
+  await d.flush()
+  assert.equal(calls.length, 1)
+  assert.deepEqual(JSON.parse(calls[0].init.body).properties.counts, { previewOk: 1 })
+  d.close()
+  const next = init(analyticsOnly)
+  assert.deepEqual(next.view().sharing, choice)
+  assert.equal(next.view().showFirstRunChoice, false)
+  next.close()
+  const changed = init()
+  assert.equal(changed.view().showFirstRunChoice, false)
+  assert.deepEqual(changed.view().sharing, { analytics: false, crashes: false })
+})
+
+test('first-run responses cannot override existing preferences or prompt older Studio profiles', t => {
+  const { init, file } = fixture(t)
+  const choice = { analytics: false, crashes: true }
+  const d = init()
+  d.set('crashes', true)
+  assert.equal(d.view().showFirstRunChoice, false)
+  assert.throws(() => d.setFirstRun({ analytics: true, crashes: false }))
+  d.close()
+  const record = JSON.parse(fs.readFileSync(file, 'utf8'))
+  delete record.firstRunPending
+  for (const sharing of [choice, { analytics: false, crashes: false }]) {
+    fs.writeFileSync(file, JSON.stringify({ ...record, ...sharing, version: '0.6.0' }))
+    const next = init()
+    assert.equal(next.view().showFirstRunChoice, false)
+    assert.deepEqual(next.view().sharing, sharing)
+    next.close()
+  }
+  fs.unlinkSync(file)
+  fs.mkdirSync(join(file, '..', 'Wave packet dynamics'))
+  assert.equal(init().view().showFirstRunChoice, false)
+})
+
+test('a failed first-run save enables neither service and leaves the choice open for retry', async t => {
+  const { init, file, calls } = fixture(t)
+  const d = init()
+  const both = { analytics: true, crashes: true }
+  fs.renameSync(file, file + '.previous')
+  fs.mkdirSync(file)
+  d.setFirstRun(both)
+  assert.equal(d.view().writable, false)
+  assert.deepEqual(d.view().sharing, { analytics: false, crashes: false })
+  d.count('previewOk')
+  await d.incident('gpuCrash')
+  await d.flush()
+  assert.deepEqual(calls, [])
+  fs.rmdirSync(file)
+  fs.renameSync(file + '.previous', file)
+  d.close()
+  const next = init()
+  assert.equal(next.view().showFirstRunChoice, true)
+  next.setFirstRun(both)
+  next.close()
+  const saved = init()
+  assert.deepEqual(saved.view().sharing, both)
+  assert.equal(saved.view().showFirstRunChoice, false)
+  assert.deepEqual(calls, [])
+})
+
+test('first-run choice stays unavailable under Do Not Track or without a reporting route', t => {
+  for (const [dest, dnt] of [[{}, false], [endpoints, true]]) {
+    const { init } = fixture(t)
+    const d = init(dest, dnt)
+    assert.equal(d.view().showFirstRunChoice, false)
+    assert.throws(() => d.setFirstRun({ analytics: true, crashes: true }))
+    d.close()
+    assert.equal(init().view().showFirstRunChoice, false)
+  }
+  const { init } = fixture(t)
+  const d = init()
+  d.set('local', false)
+  assert.equal(d.view().showFirstRunChoice, false)
+  assert.throws(() => d.setFirstRun({ analytics: true, crashes: true }))
+  d.set('local', true)
+  assert.equal(d.view().showFirstRunChoice, false)
+})
+
 test('closed vocabulary and histogram bins exclude text, timestamps, IDs and paths', async t => {
   const { init, calls, file } = fixture(t)
   const d = init()

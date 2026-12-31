@@ -8,7 +8,9 @@ This is an independent, unofficial project based on [T3 Code](https://github.com
 
 ## Download the Windows beta
 
-[Get LaTeX Studio 0.6.0 for Windows x64](https://github.com/aj9696/latex-studio-desktop/releases/tag/v0.6.0). Download **LaTeX-Studio-Setup.exe** from the release assets. This beta is **unsigned**. Windows may show an unknown publisher warning and managed devices may block installation. Check the SHA-256 on the release page before running the installer.
+[Visit the LaTeX Studio website](https://aj9696.github.io/latex-studio-desktop/) or download **LaTeX-Studio-Setup.exe** from the [0.6.1 release for Windows x64](https://github.com/aj9696/latex-studio-desktop/releases/tag/v0.6.1). This beta is **unsigned**. Windows may show an unknown publisher warning and managed devices may block installation. Check the SHA-256 on the release page before running the installer.
+
+**New in 0.6.1** — On first launch, the Windows beta asks whether to share usage and PDF timing summaries with PostHog or error categories with Sentry. Both options start unchecked. Choose **Keep private** to leave sharing off or **Share selected** to enable only the reports you chose. Studio remembers your choice. Existing 0.6.0 profiles keep their preferences.
 
 ## What you can do
 

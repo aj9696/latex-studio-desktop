@@ -1,7 +1,7 @@
 {
   "name": "latex-studio-workspace",
   "productName": "LaTeX Studio Workspace",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "private": true,
   "description": "LaTeX Studio for Windows. Write, preview and edit papers with your agent.",
   "main": "dist/main.cjs",

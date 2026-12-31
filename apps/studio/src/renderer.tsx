@@ -3,6 +3,7 @@ import { paneKey } from './pane-memory'
 import { ProjectHistory } from './history'
 import { GitPanel } from './git-panel'
 import { DiagnosticPanel } from './diagnostic-panel'
+import type { Sharing } from './diagnostic-schema'
 import React, { useEffect, useLayoutEffect, useReducer, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
@@ -34,6 +35,7 @@ import {
   Check,
   FileSearch,
   CircleAlert,
+  ShieldCheck,
   HelpCircle,
   History,
 } from 'lucide-react'
@@ -475,6 +477,70 @@ function PanelDialog({
     >
       {children}
     </dialog>
+  )
+}
+
+function FirstRunPrivacy({ w }: { w: Workspace }) {
+  const [available, setAvailable] = useState<Sharing>()
+  const [analytics, setAnalytics] = useState(false)
+  const [crashes, setCrashes] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const saving = useRef(false)
+  useEffect(() => {
+    // A failed preferences read must never block writing or imply consent.
+    void window.studio.diagnostics('view').then(view => {
+      if (view.showFirstRunChoice) setAvailable(view.configured)
+    }).catch(() => {})
+  }, [])
+  useLayoutEffect(() => {
+    // Only return focus after React has removed the modal and cleared inertness.
+    if (saving.current && !available && !document.querySelector('dialog[open]')) w.editor.focus()
+  }, [available, w])
+  if (!available) return null
+
+  async function finish(share: boolean) {
+    if (saving.current) return
+    saving.current = true
+    setBusy(true)
+    try {
+      const next = await window.studio.diagnostics({
+        option: 'firstRun', analytics: share && analytics, crashes: share && crashes,
+      })
+      if (!next.writable) w.flash('Could not save your choice. Sharing is off for this session.')
+    } catch {
+      w.flash('Could not confirm your choice. Check Privacy & diagnostics in Shortcuts & help.')
+    } finally {
+      setAvailable(undefined)
+    }
+  }
+  const decline = () => void finish(false)
+  return (
+    <PanelDialog label="Share diagnostics?" close={decline}>
+      <div className="first-privacy">
+        <h2><ShieldCheck aria-hidden="true" />Share diagnostics?</h2>
+        <p>Studio keeps diagnostics on this computer. Choose what to share to help improve the app.</p>
+        <fieldset disabled={busy} aria-label="Optional reports">
+          {available.analytics && (
+            <label>
+              <input type="checkbox" checked={analytics} onChange={e => setAnalytics(e.target.checked)} />
+              <span>Usage and performance<small>Send feature counts and PDF timing ranges to PostHog.</small></span>
+            </label>
+          )}
+          {available.crashes && (
+            <label>
+              <input type="checkbox" checked={crashes} onChange={e => setCrashes(e.target.checked)} />
+              <span>Errors and crashes<small>Send error categories to Sentry, without error text.</small></span>
+            </label>
+          )}
+        </fieldset>
+        <p className="privacy-note">Reports exclude papers, filenames and chats. Selected services receive your IP address and Studio version.</p>
+        <p className="privacy-note">Change this anytime in <b>Shortcuts &amp; help</b> → <b>Privacy &amp; diagnostics</b>.</p>
+        <div className="privacy-actions">
+          <button disabled={busy} onClick={decline}>Keep private</button>
+          <button disabled={busy || !(analytics || crashes)} onClick={() => void finish(true)}>Share selected</button>
+        </div>
+      </div>
+    </PanelDialog>
   )
 }
 
@@ -1213,6 +1279,7 @@ function App() {
         />
       )}
       {asset && p && <AssetViewer project={p} name={asset} close={() => setAsset('')} />}
+      {w && <FirstRunPrivacy w={w} />}
       {privacy && (
         <PanelDialog label="Privacy & diagnostics" close={() => setPrivacy(false)}>
           <DiagnosticPanel close={() => setPrivacy(false)} />

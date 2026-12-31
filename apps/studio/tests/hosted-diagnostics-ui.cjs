@@ -1,5 +1,5 @@
 // STUDIO_TEST_EXE must point at the packaged app with both reporting routes.
-// Exercise only the bundled sample and read-only preferences. Never opt in.
+// Exercise only the bundled sample and private defaults. Never submit an opt-in.
 const assert = require('node:assert/strict')
 const fs = require('node:fs')
 const path = require('node:path')
@@ -42,6 +42,36 @@ async function check(dnt) {
     assert(fs.existsSync(test.source), 'Expected a fresh copy of the bundled sample')
 
     const button = name => page.getByRole('button', { name, exact: true })
+    const prompt = page.getByRole('dialog', { name: 'Share diagnostics?' })
+    const preferences = () => page.evaluate(() => window.studio.diagnostics('view'))
+    assert.equal((await preferences()).showFirstRunChoice, !dnt)
+    if (dnt) {
+      assert.equal(await prompt.count(), 0)
+    } else {
+      await prompt.waitFor()
+      const checks = prompt.getByRole('checkbox')
+      assert.equal(await checks.count(), 2)
+      assert.equal(await checks.nth(0).isChecked(), false)
+      assert.equal(await checks.nth(1).isChecked(), false)
+      assert.equal(await button('Share selected').isEnabled(), false)
+      if (shots) {
+        fs.mkdirSync(shots, { recursive: true })
+        await page.screenshot({ path: path.join(shots, 'first-launch.png') })
+        await prompt.screenshot({ path: path.join(shots, 'first-privacy.png') })
+      }
+      const source = page.locator('#source .cm-content')
+      const before = await source.innerText()
+      await page.keyboard.type('private')
+      assert.equal(await source.innerText(), before)
+      await checks.nth(1).check()
+      assert.equal(await button('Share selected').isEnabled(), true)
+      assert.deepEqual((await preferences()).sharing, off, 'Checking a box alone cannot send data')
+      await button('Keep private').click()
+      await prompt.waitFor({ state: 'detached' })
+      await page.waitForFunction(() => document.activeElement?.closest('#source .cm-content'))
+      assert.deepEqual((await preferences()).sharing, off)
+      assert.equal((await preferences()).showFirstRunChoice, false)
+    }
     await button('Project menu').click()
     await button('Shortcuts & help').click()
     await button('Privacy & diagnostics').click()
@@ -70,8 +100,9 @@ async function check(dnt) {
     await app.close()
     app = undefined
     const file = path.join(test.profile, 'studio-diagnostics.json')
-    const { analytics, crashes } = JSON.parse(fs.readFileSync(file, 'utf8'))
+    const { analytics, crashes, firstRunPending } = JSON.parse(fs.readFileSync(file, 'utf8'))
     assert.deepEqual({ analytics, crashes }, off)
+    assert.equal(firstRunPending, false)
     console.log(dnt ? 'PASS Do Not Track blocks both reporting choices.' : 'PASS Both hosted reporting choices are available and off by default.')
   } finally {
     if (app) await app.close().catch(() => {})

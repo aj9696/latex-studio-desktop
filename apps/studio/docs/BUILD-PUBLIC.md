@@ -1,4 +1,4 @@
-# Build LaTeX Studio on Windows x64
+# Build LaTeX Studio 0.6.1 on Windows x64
 
 Use the whole checkout. The desktop shell lives in `apps/studio`. It builds the chat from `apps/web` and the agent service from `apps/server` in the same repository. Keep the workspace manifests, pnpm lock, patches, local dependency archives and root license together. The Studio shell has its own npm lock.
 
@@ -14,7 +14,7 @@ npm.cmd run build
 node --experimental-transform-types --test tests/diagnostics.test.mjs tests/git-workflow.test.mjs tests/benchmark/score.test.mjs
 ```
 
-This builds the shell into `dist` and checks diagnostics, Git and benchmark scoring. The full desktop application also needs the compiler, native runtime, server and client below. No provider account is needed. Keep the [optional diagnostics destinations](DIAGNOSTICS-060.md) unset for a local build.
+This builds the shell into `dist` and checks diagnostics, Git and benchmark scoring. The full desktop application also needs the compiler, native runtime, server and client below. No provider account is needed. Keep the [optional diagnostics destinations](DIAGNOSTICS-060.md) unset for a local build. Studio skips the first-launch sharing dialog when neither destination is configured.
 
 ## Package a desktop build
 
@@ -39,6 +39,7 @@ To check the local TeX prerequisites again without downloading anything, run `po
 
 ```powershell
 $env:STUDIO_TEST_EXE = (Resolve-Path 'release/LaTeX Studio Workspace/LaTeX Studio.exe').Path
+$env:STUDIO_TEST_SHOTS = Join-Path $PWD 'test-output/diagnostics'
 npm.cmd test
 node tests/diagnostics-ui.cjs
 node tests/git-workflow.cjs
@@ -46,6 +47,8 @@ npm.cmd run tools:smoke
 ```
 
 The desktop tests use disposable profiles. The diagnostics test deliberately crashes its test renderer. The document tool test uses a test peer. Some network and runtime tests are opt-in. The [package test guide](PACKAGES-0514.md) covers fixture preparation. Run `& $env:STUDIO_TEST_EXE` for a normal interactive session.
+
+For a packaged build with both reporting destinations configured, also run `node tests/hosted-diagnostics-ui.cjs`. It checks the unchecked defaults, **Keep private**, return to the editor and Do Not Track using disposable profiles. The test never confirms sharing. The unit tests use a simulated transport to check that consent applies only to future reports.
 
 ## Optional unsigned installer
 
